@@ -22,7 +22,7 @@ export function SeatMap({ selected, taken, onToggle }: Props) {
   const compact = viewportWidth < 600;
   const [width, setWidth] = useState(0);
   const [rowIndex, setRowIndex] = useState(2);
-  const [map, setMap] = useState(false);
+  const [map, setMap] = useState(true);
   const showMap = !compact || map;
   const seatWidth = Math.min(40, Math.max(16, Math.floor((width - rowSpacing) / seatNumbers.length)));
 

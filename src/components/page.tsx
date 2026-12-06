@@ -58,8 +58,9 @@ export function Page({
         <View style={[styles.shell, styles.content, compact && styles.compactContent]}>
           {children}
           <View accessibilityRole="footer" style={styles.siteFooter}>
-            <Text style={styles.footerBrand}>RFT Cinemas</Text>
-            <Text style={styles.footerNote}>Movie data from {catalogueSource}</Text>
+            <Text style={styles.footerNote}>
+              <Text style={styles.footerBrand}>RFT Cinemas</Text> · Film data from {catalogueSource}
+            </Text>
           </View>
         </View>
       </ScrollView>
@@ -159,13 +160,11 @@ const styles = StyleSheet.create({
   siteFooter: {
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    paddingTop: 24,
-    marginTop: 12,
-    gap: 6,
+    paddingTop: 10,
   },
-  footerBrand: { color: colors.text, fontSize: 15, fontWeight: '800' },
-  footerNote: { color: colors.muted, fontSize: 12, lineHeight: 18 },
+  footerBrand: { color: colors.text, fontWeight: '700' },
+  footerNote: { color: colors.muted, fontSize: 11, lineHeight: 16 },
   scroll: { flex: 1 },
-  content: { paddingTop: 24, paddingBottom: 40, gap: 24 },
-  compactContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 28, gap: 20 },
+  content: { paddingTop: 24, paddingBottom: 24, gap: 24 },
+  compactContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 20, gap: 20 },
 });
