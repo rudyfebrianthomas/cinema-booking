@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 import { colors } from '../constants/theme';
+import { MotionPressable } from './motion';
 
 type Props = {
   label: string;
@@ -15,23 +16,19 @@ export function ActionButton({ label, onPress, icon, disabled, style }: Props) {
   const [focused, setFocused] = useState(false);
 
   return (
-    <Pressable
+    <MotionPressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      style={({ pressed }) => [
-        styles.button,
-        style,
-        focused && styles.focused,
-        (disabled || pressed) && styles.dimmed,
-      ]}
+      style={[styles.button, style, focused && styles.focused, disabled && styles.dimmed]}
     >
       <Text style={styles.label}>{label}</Text>
       {icon && <Ionicons name={icon} size={18} color={colors.ink} />}
-    </Pressable>
+    </MotionPressable>
   );
 }
 

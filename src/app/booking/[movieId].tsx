@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ActionButton } from '../../components/action-button';
 import { BookingSummary } from '../../components/booking-summary';
+import { MotionPressable, MotionReveal } from '../../components/motion';
 import { Page } from '../../components/page';
 import { SeatMap } from '../../components/seat-map';
 import { ShowtimePicker, type Showtime } from '../../components/showtime-picker';
 import { colors, displayFont } from '../../constants/theme';
 import { cinemas } from '../../data/cinemas';
-import { movies, type Movie } from '../../data/movies';
+import type { Movie } from '../../data/movies';
 import { useDemoBookings } from '../../hooks/use-demo-bookings';
 import { getJikanId, getJikanMovie } from '../../lib/jikan';
 import { movieMetadata } from '../../lib/movie-metadata';
@@ -17,9 +18,7 @@ import { formatPrice, getShowDates, getTakenSeats, sortSeats } from '../../lib/s
 
 export default function BookingRoute() {
   const { movieId } = useLocalSearchParams<{ movieId: string }>();
-  const movie = movies.find(({ id, status }) => id === movieId && status === 'now');
   const jikanId = getJikanId(movieId);
-  if (movie) return <BookingScreen key={movie.id} movie={movie} />;
   if (jikanId) return <AnimeBooking key={jikanId} animeId={jikanId} />;
   return <BookingMessage title="No showtimes available" />;
 }
@@ -57,12 +56,11 @@ function AnimeBooking({ animeId }: { animeId: string }) {
 
 function BookingMessage({ title, retry }: { title: string; retry?: () => void }) {
   return (
-    <Page>
+    <Page booking>
       <Text accessibilityRole="header" style={styles.title}>
         {title}
       </Text>
       {retry && <ActionButton label="Retry" onPress={retry} style={styles.receiptButton} />}
-      <BackToMovies />
     </Page>
   );
 }
@@ -79,6 +77,7 @@ function BookingScreen({ movie }: { movie: Movie }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<string[] | null>(null);
   const [error, setError] = useState('');
+  const [showtimesOpen, setShowtimesOpen] = useState(false);
   const { getReserved, reserve } = useDemoBookings();
   const wide = width >= 850;
   const showId = `${movie.id}/${show.dateId}/${show.cinema.id}/${show.time}`;
@@ -114,9 +113,9 @@ function BookingScreen({ movie }: { movie: Movie }) {
 
   if (receipt) {
     return (
-      <Page key="receipt">
+      <Page booking key="receipt">
         <Stack.Screen options={{ title: 'Booking confirmed · Framehouse' }} />
-        <View style={styles.receipt}>
+        <MotionReveal style={styles.receipt}>
           <Ionicons name="checkmark-circle-outline" size={46} color={colors.accent} />
           <Text accessibilityRole="header" style={styles.title}>
             Demo booking confirmed
@@ -134,7 +133,7 @@ function BookingScreen({ movie }: { movie: Movie }) {
             onPress={() => router.dismissTo('/movies')}
             style={styles.receiptButton}
           />
-        </View>
+        </MotionReveal>
       </Page>
     );
   }
@@ -150,10 +149,10 @@ function BookingScreen({ movie }: { movie: Movie }) {
   );
 
   return (
-    <Page footer={wide ? undefined : summary}>
+    <Page booking footer={wide ? undefined : summary}>
       <Stack.Screen options={{ title: `Book ${movie.title} · Framehouse` }} />
       <View style={styles.intro}>
-        <BackToMovies />
+        {wide && <BackToMovies />}
         <View style={styles.movie}>
           {movie.image && (
             <Image source={movie.image} style={styles.poster} resizeMode="cover" accessible={false} />
@@ -169,7 +168,42 @@ function BookingScreen({ movie }: { movie: Movie }) {
       </View>
       <View style={[styles.booking, wide && styles.bookingWide]}>
         <View style={styles.main}>
-          <ShowtimePicker dates={dates} value={show} onChange={changeShow} />
+          {wide ? (
+            <ShowtimePicker dates={dates} value={show} onChange={changeShow} />
+          ) : (
+            <View style={styles.showPanel}>
+              <MotionPressable
+                accessibilityRole="button"
+                accessibilityLabel={`${showtimesOpen ? 'Hide' : 'Change'} showtime, ${show.cinema.name}, ${dateLabel}, ${show.time} WIB`}
+                accessibilityState={{ expanded: showtimesOpen }}
+                aria-expanded={showtimesOpen}
+                onPress={() => setShowtimesOpen(!showtimesOpen)}
+                style={styles.showTrigger}
+              >
+                <View style={styles.showCopy}>
+                  <Text style={styles.showVenue}>{show.cinema.name}</Text>
+                  <Text style={styles.muted}>
+                    {dateLabel} · {show.time} WIB · {formatPrice(show.cinema.price)} / seat
+                  </Text>
+                </View>
+                <Ionicons
+                  name={showtimesOpen ? 'chevron-up' : 'chevron-down'}
+                  size={18}
+                  color={colors.text}
+                />
+              </MotionPressable>
+              {showtimesOpen && (
+                <MotionReveal style={styles.showOptions}>
+                  <ShowtimePicker dates={dates} value={show} onChange={changeShow} />
+                  <ActionButton
+                    label="Done"
+                    onPress={() => setShowtimesOpen(false)}
+                    style={styles.receiptButton}
+                  />
+                </MotionReveal>
+              )}
+            </View>
+          )}
           <SeatMap selected={selected} taken={unavailable} onToggle={toggleSeat} />
         </View>
         {wide && <View style={styles.sidebar}>{summary}</View>}
@@ -202,6 +236,23 @@ const styles = StyleSheet.create({
   booking: { gap: 20 },
   bookingWide: { flexDirection: 'row', alignItems: 'flex-start' },
   main: { flex: 1, gap: 20 },
+  showPanel: {
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  showTrigger: {
+    minHeight: 64,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  showCopy: { flex: 1, gap: 4 },
+  showVenue: { color: colors.text, fontSize: 15, fontWeight: '700' },
+  showOptions: { padding: 14, paddingTop: 2, gap: 14 },
   sidebar: { width: 310 },
   receipt: {
     gap: 12,

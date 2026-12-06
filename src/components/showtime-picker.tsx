@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../constants/theme';
 import { cinemas } from '../data/cinemas';
 import { formatPrice, getShowDates } from '../lib/showtimes';
+import { MotionPressable } from './motion';
 
 type Cinema = (typeof cinemas)[number];
 export type Showtime = { dateId: string; cinema: Cinema; time: string };
@@ -93,7 +94,7 @@ function Option({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <MotionPressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
@@ -102,7 +103,7 @@ function Option({
     >
       <Text style={[styles.primary, selected && styles.textSelected]}>{primary}</Text>
       {detail && <Text style={[styles.detail, selected && styles.textSelected]}>{detail}</Text>}
-    </Pressable>
+    </MotionPressable>
   );
 }
 
@@ -114,7 +115,7 @@ const styles = StyleSheet.create({
   option: {
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 43,
+    minHeight: 48,
     minWidth: 57,
     gap: 2,
     paddingVertical: 7,

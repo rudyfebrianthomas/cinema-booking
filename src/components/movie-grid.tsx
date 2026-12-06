@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link } from 'expo-router';
-import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { colors, layout } from '../constants/theme';
 import type { Movie } from '../data/movies';
 import { movieMetadata } from '../lib/movie-metadata';
+import { MotionPressable } from './motion';
 
 const gap = 16;
 
@@ -11,7 +12,11 @@ export function MovieGrid({ movies }: { movies: readonly Movie[] }) {
   const { width } = useWindowDimensions();
   const columns = width >= 900 ? 4 : width >= 660 ? 3 : 2;
   const cardWidth = Math.floor(
-    (Math.min(width, layout.maxWidth) - layout.gutter * 2 - gap * (columns - 1) - 3) / columns,
+    (Math.min(width, layout.maxWidth) -
+      (width < 680 ? 32 : layout.gutter * 2) -
+      gap * (columns - 1) -
+      3) /
+      columns,
   );
 
   return (
@@ -20,9 +25,12 @@ export function MovieGrid({ movies }: { movies: readonly Movie[] }) {
         <View key={movie.id} style={{ width: cardWidth }}>
           {movie.status === 'now' ? (
             <Link href={{ pathname: '/booking/[movieId]', params: { movieId: movie.id } }} asChild>
-              <Pressable accessibilityLabel={`Book tickets for ${movie.title}`} style={styles.card}>
+              <MotionPressable
+                accessibilityLabel={`Book tickets for ${movie.title}`}
+                style={styles.card}
+              >
                 <MovieDetails movie={movie} />
-              </Pressable>
+              </MotionPressable>
             </Link>
           ) : (
             <View style={styles.card}>
@@ -52,7 +60,7 @@ function MovieDetails({ movie }: { movie: Movie }) {
           </Text>
           {metadata ? <Text style={styles.meta}>{metadata}</Text> : null}
         </View>
-        {movie.status === 'now' && <Ionicons name="arrow-forward" size={17} color={colors.accent} />}
+        {movie.status === 'now' && <Ionicons name="ticket-outline" size={17} color={colors.muted} />}
       </View>
     </>
   );
