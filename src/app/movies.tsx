@@ -2,18 +2,15 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { MovieGrid } from '../components/movie-grid';
+import { MovieResults } from '../components/movie-results';
 import { Page } from '../components/page';
 import { colors, displayFont } from '../constants/theme';
-import { movies, movieStatuses, type Movie } from '../data/movies';
+import { movieStatuses, type Movie } from '../data/movies';
 
 export default function MoviesScreen() {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<Movie['status']>('now');
-  const search = query.trim().toLowerCase();
-  const results = movies.filter(
-    (movie) => movie.status === status && `${movie.title} ${movie.genre}`.toLowerCase().includes(search),
-  );
+  const search = query.trim();
 
   return (
     <Page>
@@ -22,7 +19,7 @@ export default function MoviesScreen() {
         <Text accessibilityRole="header" style={styles.title}>
           Find a film
         </Text>
-        <Text style={styles.subtitle}>Browse the Framehouse lineup in Jakarta.</Text>
+        <Text style={styles.subtitle}>Browse released and upcoming anime films.</Text>
       </View>
       <View style={styles.controls}>
         <View style={styles.tabs}>
@@ -49,6 +46,7 @@ export default function MoviesScreen() {
             onChangeText={setQuery}
             autoCapitalize="none"
             autoCorrect={false}
+            maxLength={64}
             returnKeyType="search"
           />
           {query.length > 0 && (
@@ -63,14 +61,7 @@ export default function MoviesScreen() {
           )}
         </View>
       </View>
-      {results.length ? (
-        <MovieGrid movies={results} />
-      ) : (
-        <Text accessibilityLiveRegion="polite" style={styles.empty}>
-          No films match your search.
-        </Text>
-      )}
-      <Text style={styles.demo}>Demo catalogue · Fictional movies and showtimes</Text>
+      <MovieResults key={`${status}:${search}`} status={status} query={search} />
     </Page>
   );
 }
@@ -114,6 +105,4 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, color: colors.text, fontSize: 14, minHeight: 43 },
   clear: { justifyContent: 'center', alignItems: 'center', height: 43, width: 34 },
-  empty: { color: colors.text, padding: 20, backgroundColor: colors.surface, borderRadius: 9 },
-  demo: { color: colors.muted, fontSize: 12 },
 });

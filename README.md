@@ -1,11 +1,11 @@
 # Framehouse
 
-Framehouse is a cinema booking demo built with Expo and React Native for Android, iOS, and the web. It uses bundled fictional films and Jakarta showtimes, so browsing and seat selection work without an API key.
+Framehouse is a cinema booking demo built with Expo and React Native for Android, iOS, and the web. The Movies page loads anime films from Jikan-Edge. Bookings use simulated Jakarta showtimes.
 
 ## Features
 
 - **Home** features a film and links directly to booking or the full catalogue.
-- **Movies** lets you browse now-showing and upcoming films or search by title and genre.
+- **Movies** lets you browse released and upcoming anime films, search by title or genre, and load more results. If the catalogue is unavailable, the page offers a retry and shows matching local demo films.
 - **Booking** lets you choose a date, cinema, and showtime, then tap available seats and see the running total in rupiah.
 - **Confirmation** shows the selected seats and session details. Confirmed seats stay taken for that show until the app session restarts.
 
@@ -41,8 +41,11 @@ npm run web        # Open the app in a browser
 
 ## Cinema Data and Booking APIs
 
+The Movies page uses the public [Jikan-Edge API](https://jikan.lucashdo.com/docs) and works without an API key. Jikan's maintainer [ended the original hosted service in October 2026](https://github.com/jikan-me/jikan-rest/issues/613). To connect your own Jikan instance, set `EXPO_PUBLIC_JIKAN_BASE_URL` in `.env.local` to the public base URL ending in `/v4`, then restart Expo.
+
 | Source | What it provides | Access |
 | --- | --- | --- |
+| [Jikan-Edge](https://jikan.lucashdo.com/docs) | Anime films and posters from MyAnimeList for the Movies page | Public API |
 | [TMDB](https://developer.themoviedb.org/docs/faq) | Movie metadata, posters, and [country-level release data](https://developer.themoviedb.org/docs/region-support) | Free for non-commercial use with attribution. Commercial projects require a license. |
 | [MovieGlu](https://movieglu.com/contact-general/) | Cinema showtimes and links to the cinema’s booking site. Seat selection and payment happen with the cinema. | Sandbox and limited evaluation access. Confirm live Indonesian coverage before integrating. |
 | [Cinema XXI and TIX ID](https://www.tix.id/faq/pemesanan/bagaimana-cara-memesan-tiket/) | Live seat selection and ticket sales in their own booking flow | Check with the cinema or ticketing provider about partner access for seat inventory and reservation. |
@@ -59,8 +62,8 @@ cinema-booking/
 │   ├── components/         # Navigation, catalogue, and booking UI
 │   ├── constants/theme.ts  # Colors and layout
 │   ├── data/               # Fictional movies, cinemas, and seat layout
-│   ├── hooks/              # In-memory demo reservations
-│   └── lib/showtimes.ts    # Jakarta dates, seat availability, and prices
+│   ├── hooks/              # Movie requests and in-memory demo reservations
+│   └── lib/                # Jikan client, movie metadata, and showtimes
 ├── app.json                # Expo app configuration
 └── package.json            # npm dependencies and scripts
 ```

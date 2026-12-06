@@ -3,10 +3,11 @@ import type { ImageSourcePropType } from 'react-native';
 export type Movie = {
   id: string;
   title: string;
-  genre: string;
-  duration: number;
-  rating: string;
-  image: ImageSourcePropType;
+  genre?: string;
+  duration?: number;
+  year?: string;
+  rating?: string;
+  image?: ImageSourcePropType;
   status: 'now' | 'soon';
 };
 
@@ -72,6 +73,6 @@ export const movies: readonly Movie[] = [
 ];
 
 export const movieStatuses = [
-  { id: 'now', label: 'Now showing' },
+  { id: 'now', label: 'Released' },
   { id: 'soon', label: 'Coming soon' },
 ] as const;

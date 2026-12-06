@@ -3,6 +3,7 @@ import { Link } from 'expo-router';
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { colors, layout } from '../constants/theme';
 import type { Movie } from '../data/movies';
+import { movieMetadata } from '../lib/movie-metadata';
 
 const gap = 16;
 
@@ -35,20 +36,21 @@ export function MovieGrid({ movies }: { movies: readonly Movie[] }) {
 }
 
 function MovieDetails({ movie }: { movie: Movie }) {
+  const metadata = movieMetadata(movie);
   return (
     <>
       <View style={styles.poster}>
-        <Image source={movie.image} style={styles.artwork} resizeMode="cover" accessible={false} />
-        <Text style={styles.rating}>{movie.rating}</Text>
+        {movie.image && (
+          <Image source={movie.image} style={styles.artwork} resizeMode="cover" accessible={false} />
+        )}
+        {movie.rating ? <Text style={styles.rating}>{movie.rating}</Text> : null}
       </View>
       <View style={styles.details}>
         <View style={styles.copy}>
           <Text style={styles.title} numberOfLines={2}>
             {movie.title}
           </Text>
-          <Text style={styles.meta}>
-            {movie.genre} · {movie.duration} min
-          </Text>
+          {metadata ? <Text style={styles.meta}>{metadata}</Text> : null}
         </View>
         {movie.status === 'now' && <Ionicons name="arrow-forward" size={17} color={colors.accent} />}
       </View>

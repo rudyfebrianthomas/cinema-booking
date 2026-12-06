@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ActionButton } from '../../components/action-button';
 import { BookingSummary } from '../../components/booking-summary';
@@ -11,18 +11,57 @@ import { colors, displayFont } from '../../constants/theme';
 import { cinemas } from '../../data/cinemas';
 import { movies, type Movie } from '../../data/movies';
 import { useDemoBookings } from '../../hooks/use-demo-bookings';
+import { getJikanId, getJikanMovie } from '../../lib/jikan';
+import { movieMetadata } from '../../lib/movie-metadata';
 import { formatPrice, getShowDates, getTakenSeats, sortSeats } from '../../lib/showtimes';
 
 export default function BookingRoute() {
   const { movieId } = useLocalSearchParams<{ movieId: string }>();
   const movie = movies.find(({ id, status }) => id === movieId && status === 'now');
-  return movie ? (
-    <BookingScreen key={movie.id} movie={movie} />
-  ) : (
+  const jikanId = getJikanId(movieId);
+  if (movie) return <BookingScreen key={movie.id} movie={movie} />;
+  if (jikanId) return <AnimeBooking key={jikanId} animeId={jikanId} />;
+  return <BookingMessage title="No showtimes available" />;
+}
+
+function AnimeBooking({ animeId }: { animeId: string }) {
+  const [movie, setMovie] = useState<Movie | null>();
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getJikanMovie(animeId, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setMovie(result);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError(true);
+      });
+    return () => controller.abort();
+  }, [animeId, attempt]);
+
+  if (movie) return <BookingScreen movie={movie} />;
+  if (!error)
+    return <BookingMessage title={movie === null ? 'No showtimes available' : 'Loading film…'} />;
+  return (
+    <BookingMessage
+      title="Could not load this film"
+      retry={() => {
+        setError(false);
+        setAttempt(attempt + 1);
+      }}
+    />
+  );
+}
+
+function BookingMessage({ title, retry }: { title: string; retry?: () => void }) {
+  return (
     <Page>
       <Text accessibilityRole="header" style={styles.title}>
-        No showtimes available
+        {title}
       </Text>
+      {retry && <ActionButton label="Retry" onPress={retry} style={styles.receiptButton} />}
       <BackToMovies />
     </Page>
   );
@@ -46,6 +85,7 @@ function BookingScreen({ movie }: { movie: Movie }) {
   const taken = getTakenSeats(showId);
   const unavailable = new Set([...taken, ...getReserved(showId)]);
   const dateLabel = dates.find(({ id }) => id === show.dateId)?.label;
+  const metadata = movieMetadata(movie, true);
 
   function changeShow(next: Showtime) {
     if (next.dateId === show.dateId && next.cinema.id === show.cinema.id && next.time === show.time)
@@ -115,14 +155,14 @@ function BookingScreen({ movie }: { movie: Movie }) {
       <View style={styles.intro}>
         <BackToMovies />
         <View style={styles.movie}>
-          <Image source={movie.image} style={styles.poster} resizeMode="cover" accessible={false} />
+          {movie.image && (
+            <Image source={movie.image} style={styles.poster} resizeMode="cover" accessible={false} />
+          )}
           <View style={styles.movieCopy}>
             <Text accessibilityRole="header" style={styles.title}>
               {movie.title}
             </Text>
-            <Text style={styles.muted}>
-              {movie.genre} · {movie.duration} min · {movie.rating}
-            </Text>
+            {metadata ? <Text style={styles.muted}>{metadata}</Text> : null}
             <Text style={styles.demo}>Demo showtimes · Jakarta</Text>
           </View>
         </View>
@@ -177,5 +217,5 @@ const styles = StyleSheet.create({
   },
   receiptMovie: { color: colors.text, fontSize: 16, fontWeight: '700' },
   seatReceipt: { color: colors.accent, fontSize: 16, fontWeight: '800' },
-  receiptButton: { marginTop: 7 },
+  receiptButton: { marginTop: 7, alignSelf: 'flex-start' },
 });
