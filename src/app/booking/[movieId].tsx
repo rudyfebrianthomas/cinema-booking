@@ -1,98 +1,103 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+﻿import Ionicons from '@expo/vector-icons/Ionicons';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ActionButton } from '../../components/action-button';
+import { BookingMovie } from '../../components/booking-movie';
 import { BookingSummary } from '../../components/booking-summary';
-import { MotionPressable, MotionReveal } from '../../components/motion';
+import { MotionReveal } from '../../components/motion';
 import { Page } from '../../components/page';
 import { SeatMap } from '../../components/seat-map';
-import { ShowtimePicker, type Showtime } from '../../components/showtime-picker';
 import { colors, displayFont } from '../../constants/theme';
 import { cinemas } from '../../data/cinemas';
 import type { Movie } from '../../data/movies';
+import { useBookingMovie } from '../../hooks/use-booking-movie';
 import { useDemoBookings } from '../../hooks/use-demo-bookings';
-import { getJikanId, getJikanMovie } from '../../lib/jikan';
-import { movieMetadata } from '../../lib/movie-metadata';
 import { formatPrice, getShowDates, getTakenSeats, sortSeats } from '../../lib/showtimes';
 
 export default function BookingRoute() {
-  const { movieId } = useLocalSearchParams<{ movieId: string }>();
-  const jikanId = getJikanId(movieId);
-  if (jikanId) return <AnimeBooking key={jikanId} animeId={jikanId} />;
-  return <BookingMessage title="No showtimes available" />;
-}
+  const { movieId, dateId, cinemaId, time } = useLocalSearchParams<{
+    movieId: string;
+    dateId?: string;
+    cinemaId?: string;
+    time?: string;
+  }>();
+  const { movie, error, retry } = useBookingMovie(movieId);
+  const date = getShowDates().find((item) => item.id === dateId);
+  const cinema = cinemas.find((item) => item.id === cinemaId);
+  const validShow =
+    date && cinema && typeof time === 'string' && (cinema.times as readonly string[]).includes(time);
+  const backHref = movieId
+    ? { pathname: '/showtimes/[movieId]' as const, params: { movieId } }
+    : ('/movies' as const);
 
-function AnimeBooking({ animeId }: { animeId: string }) {
-  const [movie, setMovie] = useState<Movie | null>();
-  const [error, setError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  if (!movie || !validShow) {
+    return (
+      <Page booking backHref={backHref}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {error
+            ? 'Could not load this film'
+            : movie === null
+              ? 'Film unavailable'
+              : !movie
+                ? 'Loading film…'
+                : 'Choose a showtime'}
+        </Text>
+        {error && <ActionButton label="Retry" onPress={retry} style={styles.button} />}
+        {movie && !validShow && <ShowtimeLink movieId={movie.id} />}
+      </Page>
+    );
+  }
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getJikanMovie(animeId, controller.signal)
-      .then((result) => {
-        if (!controller.signal.aborted) setMovie(result);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setError(true);
-      });
-    return () => controller.abort();
-  }, [animeId, attempt]);
-
-  if (movie) return <BookingScreen movie={movie} />;
-  if (!error)
-    return <BookingMessage title={movie === null ? 'No showtimes available' : 'Loading film…'} />;
+  const showId = `${movie.id}/${date.id}/${cinema.id}/${time}`;
   return (
-    <BookingMessage
-      title="Could not load this film"
-      retry={() => {
-        setError(false);
-        setAttempt(attempt + 1);
-      }}
+    <SeatBooking
+      key={showId}
+      movie={movie}
+      showId={showId}
+      dateLabel={date.label}
+      cinema={cinema}
+      time={time}
+      backHref={backHref}
     />
   );
 }
 
-function BookingMessage({ title, retry }: { title: string; retry?: () => void }) {
+function ShowtimeLink({ movieId }: { movieId: string }) {
+  const router = useRouter();
   return (
-    <Page booking>
-      <Text accessibilityRole="header" style={styles.title}>
-        {title}
-      </Text>
-      {retry && <ActionButton label="Retry" onPress={retry} style={styles.receiptButton} />}
-    </Page>
+    <ActionButton
+      label="Choose a showtime"
+      onPress={() => router.replace({ pathname: '/showtimes/[movieId]', params: { movieId } })}
+      style={styles.button}
+    />
   );
 }
 
-function BookingScreen({ movie }: { movie: Movie }) {
+function SeatBooking({
+  movie,
+  showId,
+  dateLabel,
+  cinema,
+  time,
+  backHref,
+}: {
+  movie: Movie;
+  showId: string;
+  dateLabel: string;
+  cinema: (typeof cinemas)[number];
+  time: string;
+  backHref: { pathname: '/showtimes/[movieId]'; params: { movieId: string } } | '/movies';
+}) {
   const router = useRouter();
   const { width } = useWindowDimensions();
-  const [dates] = useState(getShowDates);
-  const [show, setShow] = useState<Showtime>({
-    dateId: dates[0].id,
-    cinema: cinemas[0],
-    time: cinemas[0].times[0],
-  });
   const [selected, setSelected] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<string[] | null>(null);
   const [error, setError] = useState('');
-  const [showtimesOpen, setShowtimesOpen] = useState(false);
   const { getReserved, reserve } = useDemoBookings();
   const wide = width >= 850;
-  const showId = `${movie.id}/${show.dateId}/${show.cinema.id}/${show.time}`;
   const taken = getTakenSeats(showId);
   const unavailable = new Set([...taken, ...getReserved(showId)]);
-  const dateLabel = dates.find(({ id }) => id === show.dateId)?.label;
-  const metadata = movieMetadata(movie, true);
-
-  function changeShow(next: Showtime) {
-    if (next.dateId === show.dateId && next.cinema.id === show.cinema.id && next.time === show.time)
-      return;
-    setShow(next);
-    setSelected([]);
-    setError('');
-  }
 
   function toggleSeat(seat: string) {
     if (unavailable.has(seat)) return;
@@ -102,7 +107,7 @@ function BookingScreen({ movie }: { movie: Movie }) {
     setError('');
   }
 
-  function confirmBooking() {
+  function confirmSelection() {
     if (!reserve(showId, selected, taken)) {
       setSelected(selected.filter((seat) => !getReserved(showId).includes(seat)));
       setError('A selected seat is already taken. Check the seat map and try again.');
@@ -113,25 +118,24 @@ function BookingScreen({ movie }: { movie: Movie }) {
 
   if (receipt) {
     return (
-      <Page booking key="receipt">
-        <Stack.Screen options={{ title: 'Booking confirmed · Framehouse' }} />
+      <Page booking backHref="/movies">
+        <Stack.Screen options={{ title: 'Seats saved · RFT Cinemas' }} />
         <MotionReveal style={styles.receipt}>
           <Ionicons name="checkmark-circle-outline" size={46} color={colors.accent} />
           <Text accessibilityRole="header" style={styles.title}>
-            Demo booking confirmed
+            Seats saved
           </Text>
           <Text style={styles.receiptMovie}>{movie.title}</Text>
           <Text style={styles.muted}>
-            {show.cinema.name} · {dateLabel} · {show.time} WIB
+            {cinema.name} · {dateLabel} · {time} WIB
           </Text>
           <Text style={styles.seatReceipt}>Seats {receipt.join(', ')}</Text>
-          <Text style={styles.muted}>
-            {formatPrice(receipt.length * show.cinema.price)} · No payment collected
-          </Text>
+          <Text style={styles.muted}>{formatPrice(receipt.length * cinema.price)}</Text>
+          <Text style={styles.muted}>Seats are saved for this session. No ticket has been issued.</Text>
           <ActionButton
             label="Back to movies"
-            onPress={() => router.dismissTo('/movies')}
-            style={styles.receiptButton}
+            onPress={() => router.replace('/movies')}
+            style={styles.button}
           />
         </MotionReveal>
       </Page>
@@ -142,68 +146,31 @@ function BookingScreen({ movie }: { movie: Movie }) {
     <BookingSummary
       compact={!wide}
       seats={selected}
-      price={show.cinema.price}
+      price={cinema.price}
       error={error}
-      onConfirm={confirmBooking}
+      onConfirm={confirmSelection}
     />
   );
 
   return (
-    <Page booking footer={wide ? undefined : summary}>
-      <Stack.Screen options={{ title: `Book ${movie.title} · Framehouse` }} />
-      <View style={styles.intro}>
-        {wide && <BackToMovies />}
-        <View style={styles.movie}>
-          {movie.image && (
-            <Image source={movie.image} style={styles.poster} resizeMode="cover" accessible={false} />
-          )}
-          <View style={styles.movieCopy}>
-            <Text accessibilityRole="header" style={styles.title}>
-              {movie.title}
-            </Text>
-            {metadata ? <Text style={styles.muted}>{metadata}</Text> : null}
-            <Text style={styles.demo}>Demo showtimes · Jakarta</Text>
-          </View>
+    <Page booking backHref={backHref} footer={wide ? undefined : summary}>
+      <Stack.Screen options={{ title: `Choose seats · RFT Cinemas` }} />
+      <BookingMovie movie={movie} />
+      <View style={styles.show}>
+        <View style={styles.showCopy}>
+          <Text style={styles.venue}>{cinema.name}</Text>
+          <Text style={styles.muted}>
+            {dateLabel} · {time} WIB · {formatPrice(cinema.price)} / seat
+          </Text>
         </View>
+        <ActionButton
+          label="Change"
+          onPress={() => (router.canGoBack() ? router.back() : router.replace(backHref))}
+        />
       </View>
+      <Text style={styles.muted}>Sample showtime · Seats are saved for this session</Text>
       <View style={[styles.booking, wide && styles.bookingWide]}>
         <View style={styles.main}>
-          {wide ? (
-            <ShowtimePicker dates={dates} value={show} onChange={changeShow} />
-          ) : (
-            <View style={styles.showPanel}>
-              <MotionPressable
-                accessibilityRole="button"
-                accessibilityLabel={`${showtimesOpen ? 'Hide' : 'Change'} showtime, ${show.cinema.name}, ${dateLabel}, ${show.time} WIB`}
-                accessibilityState={{ expanded: showtimesOpen }}
-                aria-expanded={showtimesOpen}
-                onPress={() => setShowtimesOpen(!showtimesOpen)}
-                style={styles.showTrigger}
-              >
-                <View style={styles.showCopy}>
-                  <Text style={styles.showVenue}>{show.cinema.name}</Text>
-                  <Text style={styles.muted}>
-                    {dateLabel} · {show.time} WIB · {formatPrice(show.cinema.price)} / seat
-                  </Text>
-                </View>
-                <Ionicons
-                  name={showtimesOpen ? 'chevron-up' : 'chevron-down'}
-                  size={18}
-                  color={colors.text}
-                />
-              </MotionPressable>
-              {showtimesOpen && (
-                <MotionReveal style={styles.showOptions}>
-                  <ShowtimePicker dates={dates} value={show} onChange={changeShow} />
-                  <ActionButton
-                    label="Done"
-                    onPress={() => setShowtimesOpen(false)}
-                    style={styles.receiptButton}
-                  />
-                </MotionReveal>
-              )}
-            </View>
-          )}
           <SeatMap selected={selected} taken={unavailable} onToggle={toggleSeat} />
         </View>
         {wide && <View style={styles.sidebar}>{summary}</View>}
@@ -212,47 +179,24 @@ function BookingScreen({ movie }: { movie: Movie }) {
   );
 }
 
-function BackToMovies() {
-  return (
-    <Link href="/movies" dismissTo asChild>
-      <Pressable style={styles.back}>
-        <Ionicons name="arrow-back" size={16} color={colors.accent} />
-        <Text style={styles.backText}>Movies</Text>
-      </Pressable>
-    </Link>
-  );
-}
-
 const styles = StyleSheet.create({
-  intro: { gap: 9 },
-  back: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 44 },
-  backText: { fontSize: 13, fontWeight: '700', color: colors.accent },
-  movie: { flexDirection: 'row', alignItems: 'center', gap: 13 },
-  poster: { width: 66, height: 84, borderRadius: 8, backgroundColor: colors.surface },
-  movieCopy: { flex: 1, gap: 6 },
-  title: { color: colors.text, fontSize: 35, fontFamily: displayFont, letterSpacing: -0.9 },
-  muted: { color: colors.muted, fontSize: 13, lineHeight: 18 },
-  demo: { color: colors.accent, fontSize: 11, fontWeight: '600' },
-  booking: { gap: 20 },
-  bookingWide: { flexDirection: 'row', alignItems: 'flex-start' },
-  main: { flex: 1, gap: 20 },
-  showPanel: {
+  title: { color: colors.text, fontSize: 32, fontFamily: displayFont, letterSpacing: -0.8 },
+  muted: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  show: {
+    padding: 14,
     backgroundColor: colors.surface,
-    borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.border,
-  },
-  showTrigger: {
-    minHeight: 64,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  showCopy: { flex: 1, gap: 4 },
-  showVenue: { color: colors.text, fontSize: 15, fontWeight: '700' },
-  showOptions: { padding: 14, paddingTop: 2, gap: 14 },
+  showCopy: { flex: 1, gap: 5 },
+  venue: { color: colors.text, fontSize: 15, fontWeight: '700' },
+  booking: { gap: 20 },
+  bookingWide: { flexDirection: 'row', alignItems: 'flex-start' },
+  main: { flex: 1 },
   sidebar: { width: 310 },
   receipt: {
     gap: 12,
@@ -268,5 +212,5 @@ const styles = StyleSheet.create({
   },
   receiptMovie: { color: colors.text, fontSize: 16, fontWeight: '700' },
   seatReceipt: { color: colors.accent, fontSize: 16, fontWeight: '800' },
-  receiptButton: { marginTop: 7, alignSelf: 'flex-start' },
+  button: { alignSelf: 'flex-start' },
 });

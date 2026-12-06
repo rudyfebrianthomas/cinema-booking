@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, displayFont } from '../constants/theme';
 import { formatPrice } from '../lib/showtimes';
@@ -29,7 +28,7 @@ export function BookingSummary({ seats, price, compact, error, onConfirm }: Prop
           </Text>
           {compact && <Text style={styles.total}>{total}</Text>}
         </View>
-        {compact && <ActionButton label="Confirm demo" disabled={!seats.length} onPress={onConfirm} />}
+        {compact && <ActionButton label="Save seats" disabled={!seats.length} onPress={onConfirm} />}
       </View>
       {!compact && (
         <>
@@ -38,15 +37,12 @@ export function BookingSummary({ seats, price, compact, error, onConfirm }: Prop
             <Text style={styles.total}>{total}</Text>
           </View>
           <ActionButton
-            label="Confirm demo booking"
+            label="Save seats"
             icon="arrow-forward"
             disabled={!seats.length}
             onPress={onConfirm}
           />
-          <View style={styles.note}>
-            <Ionicons name="information-circle-outline" size={16} color={colors.muted} />
-            <Text style={styles.details}>Demo booking. No payment.</Text>
-          </View>
+          <Text style={styles.details}>Seat selections last for this session.</Text>
         </>
       )}
       {!!error && (
@@ -72,7 +68,6 @@ const styles = StyleSheet.create({
   details: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   total: { color: colors.text, fontSize: 20, fontWeight: '800' },
-  note: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   bar: {
     paddingHorizontal: 20,
     paddingVertical: 10,

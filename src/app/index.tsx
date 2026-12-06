@@ -15,14 +15,14 @@ export default function HomeScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const wide = width >= 680;
-  const { movies, state, retry } = useJikanMovies('now', '');
+  const { movies, state, retry } = useJikanMovies('');
   const [index, setIndex] = useState(0);
   const featured = movies.filter((movie) => movie.image).slice(0, 4);
   const film = featured[index] ?? featured[0] ?? movies[0];
 
   return (
     <Page>
-      <Stack.Screen options={{ title: 'Framehouse Cinema' }} />
+      <Stack.Screen options={{ title: 'RFT Cinemas' }} />
       {film ? (
         <FeaturedFilm
           film={film}
@@ -30,7 +30,7 @@ export default function HomeScreen() {
           count={featured.length}
           wide={wide}
           onChange={setIndex}
-          onBook={() => router.push({ pathname: '/booking/[movieId]', params: { movieId: film.id } })}
+          onBook={() => router.push({ pathname: '/movie/[movieId]', params: { movieId: film.id } })}
         />
       ) : (
         <View style={[styles.status, wide && styles.statusWide]}>
@@ -63,9 +63,7 @@ export default function HomeScreen() {
               <Ionicons name="chevron-forward" size={14} color={colors.muted} />
             </MotionPressable>
           </View>
-          <MovieGrid
-            movies={movies.filter((movie) => movie.id !== (featured[0] ?? film)?.id).slice(0, 4)}
-          />
+          <MovieGrid movies={movies.filter((movie) => movie.id !== film?.id).slice(0, 4)} />
           <Text style={styles.note}>Movie data from {catalogueSource}</Text>
         </View>
       )}

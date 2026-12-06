@@ -1,16 +1,14 @@
-export const city = 'Jakarta';
-
 export const cinemas = [
   {
     id: 'central',
-    name: 'Framehouse Central',
+    name: 'RFT Cinemas Central',
     area: 'Menteng',
     price: 55000,
     times: ['12:30', '15:45', '19:00'],
   },
   {
     id: 'south',
-    name: 'Framehouse South',
+    name: 'RFT Cinemas South',
     area: 'Kemang',
     price: 65000,
     times: ['13:15', '16:30', '20:15'],

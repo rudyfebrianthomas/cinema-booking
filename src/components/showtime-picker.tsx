@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
   },
-  optionSelected: { backgroundColor: '#312519', borderColor: colors.accent },
+  optionSelected: { backgroundColor: colors.raised, borderColor: colors.accent },
   primary: { color: colors.text, fontSize: 12, fontWeight: '700' },
   detail: { color: colors.muted, fontSize: 10 },
   textSelected: { color: colors.accent },

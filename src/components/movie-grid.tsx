@@ -23,20 +23,11 @@ export function MovieGrid({ movies }: { movies: readonly Movie[] }) {
     <View style={styles.grid}>
       {movies.map((movie) => (
         <View key={movie.id} style={{ width: cardWidth }}>
-          {movie.status === 'now' ? (
-            <Link href={{ pathname: '/booking/[movieId]', params: { movieId: movie.id } }} asChild>
-              <MotionPressable
-                accessibilityLabel={`Book tickets for ${movie.title}`}
-                style={styles.card}
-              >
-                <MovieDetails movie={movie} />
-              </MotionPressable>
-            </Link>
-          ) : (
-            <View style={styles.card}>
+          <Link href={{ pathname: '/movie/[movieId]', params: { movieId: movie.id } }} asChild>
+            <MotionPressable accessibilityLabel={`View ${movie.title}`} style={styles.card}>
               <MovieDetails movie={movie} />
-            </View>
-          )}
+            </MotionPressable>
+          </Link>
         </View>
       ))}
     </View>
@@ -51,7 +42,7 @@ function MovieDetails({ movie }: { movie: Movie }) {
         {movie.image && (
           <Image source={movie.image} style={styles.artwork} resizeMode="cover" accessible={false} />
         )}
-        {movie.rating ? <Text style={styles.rating}>{movie.rating}</Text> : null}
+        {movie.score ? <Text style={styles.rating}>★ {movie.score.toFixed(1)}</Text> : null}
       </View>
       <View style={styles.details}>
         <View style={styles.copy}>
@@ -60,7 +51,7 @@ function MovieDetails({ movie }: { movie: Movie }) {
           </Text>
           {metadata ? <Text style={styles.meta}>{metadata}</Text> : null}
         </View>
-        {movie.status === 'now' && <Ionicons name="ticket-outline" size={17} color={colors.muted} />}
+        <Ionicons name="chevron-forward" size={17} color={colors.muted} />
       </View>
     </>
   );

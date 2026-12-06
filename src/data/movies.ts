@@ -7,11 +7,7 @@ export type Movie = {
   duration?: number;
   year?: string;
   rating?: string;
+  score?: number;
   image?: ImageSourcePropType;
   status: 'now' | 'soon';
 };
-
-export const movieStatuses = [
-  { id: 'now', label: 'Released' },
-  { id: 'soon', label: 'Coming soon' },
-] as const;

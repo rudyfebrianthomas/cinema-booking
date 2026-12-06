@@ -7,8 +7,9 @@ export const colors = {
   border: '#303137',
   text: '#F5F1E9',
   muted: '#B2ADB3',
-  accent: '#FFC570',
-  ink: '#211507',
+  accent: '#62D9C5',
+  accentSurface: '#183732',
+  ink: '#09231F',
 };
 
 export const layout = { gutter: 20, maxWidth: 1200 };

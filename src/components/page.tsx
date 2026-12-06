@@ -1,10 +1,10 @@
 ﻿import Ionicons from '@expo/vector-icons/Ionicons';
-import { Link, usePathname } from 'expo-router';
+import { Link, usePathname, useRouter, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, layout } from '../constants/theme';
-import { city } from '../data/cinemas';
+import { catalogueSource } from '../lib/jikan';
 import { MotionPressable } from './motion';
 
 const links = [
@@ -16,12 +16,15 @@ export function Page({
   children,
   footer,
   booking = false,
+  backHref = '/movies',
 }: {
   children: ReactNode;
   footer?: ReactNode;
   booking?: boolean;
+  backHref?: Href;
 }) {
   const { width } = useWindowDimensions();
+  const router = useRouter();
   const compact = width < 680;
 
   return (
@@ -29,31 +32,36 @@ export function Page({
       <View style={styles.header}>
         <View style={[styles.shell, styles.headerContent, compact && styles.compactHeader]}>
           {compact && booking ? (
-            <Link href="/movies" dismissTo asChild>
-              <MotionPressable accessibilityLabel="Movies" style={styles.back}>
-                <Ionicons name="arrow-back" size={20} color={colors.text} />
-                <Text style={styles.brandName}>Movies</Text>
-              </MotionPressable>
-            </Link>
+            <MotionPressable
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              onPress={() => (router.canGoBack() ? router.back() : router.replace(backHref))}
+              style={styles.back}
+            >
+              <Ionicons name="arrow-back" size={20} color={colors.text} />
+              <Text style={styles.brandName}>Back</Text>
+            </MotionPressable>
           ) : (
             <Link href="/" asChild>
-              <MotionPressable accessibilityLabel="Framehouse home" style={styles.brand}>
+              <MotionPressable accessibilityLabel="RFT Cinemas home" style={styles.brand}>
                 <View style={styles.brandIcon}>
                   <Ionicons name="film-outline" size={20} color={colors.ink} />
                 </View>
-                <Text style={styles.brandName}>Framehouse</Text>
+                <Text style={styles.brandName}>RFT Cinemas</Text>
               </MotionPressable>
             </Link>
           )}
           {!compact && <Navigation />}
-          <View style={styles.location}>
-            <Ionicons name="location-outline" size={16} color={colors.muted} />
-            <Text style={styles.city}>{city}</Text>
-          </View>
         </View>
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll}>
-        <View style={[styles.shell, styles.content, compact && styles.compactContent]}>{children}</View>
+        <View style={[styles.shell, styles.content, compact && styles.compactContent]}>
+          {children}
+          <View accessibilityRole="footer" style={styles.siteFooter}>
+            <Text style={styles.footerBrand}>RFT Cinemas</Text>
+            <Text style={styles.footerNote}>Movie data from {catalogueSource}</Text>
+          </View>
+        </View>
       </ScrollView>
       {footer ?? (compact && !booking ? <Navigation compact /> : null)}
     </SafeAreaView>
@@ -148,8 +156,15 @@ const styles = StyleSheet.create({
     borderRadius: 9,
   },
   dockActive: { backgroundColor: colors.raised },
-  location: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
-  city: { fontSize: 13, color: colors.muted, fontWeight: '600', flexShrink: 1 },
+  siteFooter: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: 24,
+    marginTop: 12,
+    gap: 6,
+  },
+  footerBrand: { color: colors.text, fontSize: 15, fontWeight: '800' },
+  footerNote: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   scroll: { flex: 1 },
   content: { paddingTop: 24, paddingBottom: 40, gap: 24 },
   compactContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 28, gap: 20 },

@@ -12,6 +12,7 @@ type Anime = {
   titleEnglish?: string | null;
   title_english?: string | null;
   type: string | null;
+  score?: number | null;
   status?: string | null;
   rating?: string | null;
   duration?: string | null;
@@ -24,45 +25,42 @@ type Anime = {
 
 type PageResponse = {
   data: Anime[];
-  meta?: { pagination?: { hasNextPage?: boolean } };
-  pagination?: { has_next_page?: boolean };
 };
 
 export const catalogueSource = `${sourceName} / MyAnimeList`;
+let featuredMovies: Movie[] | undefined;
 
 export function getJikanId(movieId: string | undefined) {
   return typeof movieId === 'string' ? /^jikan-([1-9]\d*)$/.exec(movieId)?.[1] : undefined;
 }
 
-export async function getJikanMovies(
-  status: Movie['status'],
-  query: string,
-  page: number,
-  signal: AbortSignal,
-) {
+export async function getJikanMovies(query: string, signal: AbortSignal) {
+  if (!query && featuredMovies) return featuredMovies;
   const params = new URLSearchParams({
     type: 'movie',
-    status: status === 'now' ? 'complete' : 'upcoming',
-    page: String(page),
+    status: 'complete',
+    order_by: 'start_date',
+    sort: 'desc',
   });
+  params.set(baseUrl.endsWith('/v4') ? 'min_score' : 'score', '7');
   const genre = animeGenres.get(query.toLowerCase());
   if (genre) params.set('genres', genre);
   else if (query) params.set('q', query);
-  if (!query) {
-    params.set('order_by', 'start_date');
-    params.set('sort', status === 'now' ? 'desc' : 'asc');
-  }
 
   const payload = await request<PageResponse>(`/anime?${params}`, signal);
   if (!Array.isArray(payload?.data)) throw new Error('Invalid anime catalogue response');
 
-  return {
-    movies: payload.data.flatMap((anime) => {
-      const movie = toMovie(anime, status);
-      return movie ? [movie] : [];
-    }),
-    hasNextPage: payload.meta?.pagination?.hasNextPage ?? payload.pagination?.has_next_page ?? false,
-  };
+  const candidates = payload.data.flatMap((anime) => {
+    const movie = toMovie(anime, 'now');
+    return movie && movie.score !== undefined && movie.score >= 7 ? [movie] : [];
+  });
+  for (let index = candidates.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [candidates[index], candidates[other]] = [candidates[other], candidates[index]];
+  }
+  const movies = candidates.slice(0, 20);
+  if (!query && !signal.aborted) featuredMovies = movies;
+  return movies;
 }
 
 export async function getJikanMovie(id: string, signal: AbortSignal) {
@@ -109,6 +107,7 @@ function toMovie(anime: Anime, status: Movie['status']): Movie | null {
     duration: hours * 60 + minutes || undefined,
     year,
     rating,
+    score: anime.score ?? undefined,
     image: poster?.startsWith('https://') ? { uri: poster } : undefined,
     status,
   };

@@ -45,12 +45,7 @@ export function FeaturedFilm({ film, position, count, wide, onChange, onBook }: 
             {film.title}
           </Text>
           <Text style={styles.metadata}>{movieMetadata(film, true) || 'Anime film'}</Text>
-          <ActionButton
-            label="Book tickets"
-            icon="ticket-outline"
-            onPress={onBook}
-            style={styles.action}
-          />
+          <ActionButton label="View movie" icon="arrow-forward" onPress={onBook} style={styles.action} />
         </View>
       </MotionReveal>
       {count > 1 && (
