@@ -8,10 +8,11 @@ type Props = {
   price: number;
   compact?: boolean;
   error?: string;
+  saving?: boolean;
   onConfirm: () => void;
 };
 
-export function BookingSummary({ seats, price, compact, error, onConfirm }: Props) {
+export function BookingSummary({ seats, price, compact, error, saving, onConfirm }: Props) {
   const total = formatPrice(seats.length * price);
 
   return (
@@ -28,9 +29,9 @@ export function BookingSummary({ seats, price, compact, error, onConfirm }: Prop
           </Text>
           {compact && <Text style={styles.total}>{total}</Text>}
         </View>
-        {compact && <ActionButton label="Buy ticket" disabled={!seats.length} onPress={onConfirm} />}
+        {compact && <ActionButton label={saving ? 'Saving…' : 'Buy ticket'} disabled={!seats.length || saving} onPress={onConfirm} />}
       </View>
-      {compact && <Text style={styles.details}>Selection only. No payment is processed.</Text>}
+      {compact && <Text style={styles.details}>Saved on this device. No payment is processed.</Text>}
       {!compact && (
         <>
           <View style={styles.totalRow}>
@@ -38,12 +39,12 @@ export function BookingSummary({ seats, price, compact, error, onConfirm }: Prop
             <Text style={styles.total}>{total}</Text>
           </View>
           <ActionButton
-            label="Save seats"
+            label={saving ? 'Saving…' : 'Save seats'}
             icon="arrow-forward"
-            disabled={!seats.length}
+            disabled={!seats.length || saving}
             onPress={onConfirm}
           />
-          <Text style={styles.details}>Seat selections last for this session.</Text>
+          <Text style={styles.details}>Saved on this device. No payment is processed.</Text>
         </>
       )}
       {!!error && (

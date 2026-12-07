@@ -1,7 +1,7 @@
 ﻿import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link, usePathname, useRouter, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, layout } from '../constants/theme';
 import { catalogueSource } from '../lib/jikan';
@@ -10,6 +10,7 @@ import { MotionPressable } from './motion';
 const links = [
   { href: '/', label: 'Home', icon: 'home-outline', activeIcon: 'home' },
   { href: '/movies', label: 'Movies', icon: 'film-outline', activeIcon: 'film' },
+  { href: '/tickets', label: 'Tickets', icon: 'ticket-outline', activeIcon: 'ticket' },
 ] as const;
 
 export function Page({
@@ -23,12 +24,12 @@ export function Page({
   booking?: boolean;
   backHref?: Href;
 }) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const router = useRouter();
   const compact = width < 680;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, Platform.OS === 'web' && { maxHeight: height }]}>
       <View style={styles.header}>
         <View style={[styles.shell, styles.headerContent, compact && styles.compactHeader]}>
           {compact && booking ? (
@@ -74,7 +75,11 @@ function Navigation({ compact }: { compact?: boolean }) {
   return (
     <View accessibilityRole="navigation" style={compact ? styles.dock : styles.nav}>
       {links.map(({ href, label, icon, activeIcon }) => {
-        const active = href === '/' ? pathname === '/' : pathname !== '/';
+        const active = href === '/'
+          ? pathname === '/'
+          : href === '/tickets'
+            ? pathname === '/tickets'
+            : pathname !== '/' && pathname !== '/tickets';
         return (
           <Link
             key={href}

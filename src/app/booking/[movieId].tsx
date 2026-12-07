@@ -55,6 +55,7 @@ export default function BookingRoute() {
       key={showId}
       movie={movie}
       showId={showId}
+      dateId={date.id}
       dateLabel={date.label}
       cinema={cinema}
       time={time}
@@ -79,6 +80,7 @@ function ShowtimeLink({ movieId }: { movieId: string }) {
 function SeatBooking({
   movie,
   showId,
+  dateId,
   dateLabel,
   cinema,
   time,
@@ -86,6 +88,7 @@ function SeatBooking({
 }: {
   movie: Movie;
   showId: string;
+  dateId: string;
   dateLabel: string;
   cinema: (typeof cinemas)[number];
   time: string;
@@ -96,26 +99,51 @@ function SeatBooking({
   const [selected, setSelected] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<string[] | null>(null);
   const [error, setError] = useState('');
-  const { getReserved, reserve } = useDemoBookings();
+  const [saving, setSaving] = useState(false);
+  const { getReserved, reserve, status, retry } = useDemoBookings();
   const wide = width >= 850;
   const taken = getTakenSeats(showId);
   const unavailable = new Set([...taken, ...getReserved(showId)]);
 
   function toggleSeat(seat: string) {
-    if (unavailable.has(seat)) return;
+    if (saving || unavailable.has(seat)) return;
     setSelected((current) =>
       current.includes(seat) ? current.filter((value) => value !== seat) : sortSeats([...current, seat]),
     );
     setError('');
   }
 
-  function confirmSelection() {
-    if (!reserve(showId, selected, taken)) {
+  async function confirmSelection() {
+    if (saving) return;
+    setSaving(true);
+    const poster = movie.image && typeof movie.image === 'object' && 'uri' in movie.image
+      ? movie.image.uri : undefined;
+    const result = await reserve({
+      showId, movieId: movie.id, title: movie.title, poster, date: dateId,
+      cinema: cinema.name, time, seats: selected, total: selected.length * cinema.price,
+    }, taken);
+    setSaving(false);
+    if (result === 'taken') {
       setSelected(selected.filter((seat) => !getReserved(showId).includes(seat)));
       setError('A selected seat is already taken. Check the seat map and try again.');
       return;
     }
+    if (result === 'error') {
+      setError('Could not save your selection. Please try again.');
+      return;
+    }
     setReceipt(selected);
+  }
+
+  if (status !== 'ready') {
+    return (
+      <Page booking backHref={backHref}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {status === 'loading' ? 'Loading saved selections…' : 'Could not load saved selections'}
+        </Text>
+        {status === 'error' && <ActionButton label="Retry" onPress={retry} style={styles.button} />}
+      </Page>
+    );
   }
 
   if (receipt) {
@@ -133,7 +161,12 @@ function SeatBooking({
           </Text>
           <Text style={styles.seatReceipt}>Seats {receipt.join(', ')}</Text>
           <Text style={styles.muted}>{formatPrice(receipt.length * cinema.price)}</Text>
-          <Text style={styles.muted}>Seats are saved for this session. No ticket has been issued.</Text>
+          <Text style={styles.muted}>Saved on this device. No payment was processed or ticket issued.</Text>
+          <ActionButton
+            label="View tickets"
+            onPress={() => router.replace('/tickets')}
+            style={styles.button}
+          />
           <ActionButton
             label="Back to movies"
             onPress={() => router.replace('/movies')}
@@ -150,6 +183,7 @@ function SeatBooking({
       seats={selected}
       price={cinema.price}
       error={error}
+      saving={saving}
       onConfirm={confirmSelection}
     />
   );
@@ -170,7 +204,7 @@ function SeatBooking({
           onPress={() => (router.canGoBack() ? router.back() : router.replace(backHref))}
         />
       </View>
-      <Text style={styles.muted}>Sample showtime · Seats are saved for this session</Text>
+      <Text style={styles.muted}>Sample showtime · Selections are saved on this device</Text>
       <View style={[styles.booking, wide && styles.bookingWide]}>
         <View style={styles.main}>
           <SeatMap selected={selected} taken={unavailable} onToggle={toggleSeat} />

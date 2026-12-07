@@ -6,8 +6,8 @@ RFT Cinemas is a cinema booking application built with Expo and React Native for
 
 - **Home and movies** show a random selection of up to 20 recent anime films rated at least 7/10, with search by title or genre.
 - **Film details** open on the Schedule tab. The Synopsis tab contains the trailer, cast, and production credits.
-- **Showtimes and seats** use separate views. Pick a sample date, cinema, and showtime, then select seats on the full map. A mobile purchase bar appears after selecting a seat.
-- **Confirmation** shows the selected seats and session details. Seats stay selected until the app session restarts.
+- **Showtimes and seats** use separate views. Pick a sample date, cinema, and showtime, then select seats on the full map. A mobile purchase bar stays visible after selecting a seat.
+- **Tickets** keeps confirmed sample selections and session details on the device, including after the app restarts.
 - **Phone layout** provides bottom navigation, larger tap targets, and press and transition feedback that respects the system’s reduced-motion setting.
 
 ## Tech Stack
@@ -52,7 +52,7 @@ Home, Movies, and film details use the public [Jikan-Edge API](https://jikan.luc
 | [MovieGlu](https://movieglu.com/contact-general/) | Cinema showtimes and links to the cinema’s booking site. Seat selection and payment happen with the cinema. | Sandbox and limited evaluation access. Confirm live Indonesian coverage before integrating. |
 | [Cinema XXI and TIX ID](https://www.tix.id/faq/pemesanan/bagaimana-cara-memesan-tiket/) | Live seat selection and ticket sales in their own booking flow | Check with the cinema or ticketing provider about partner access for seat inventory and reservation. |
 
-Showtimes, prices, and availability are sample data. Seat selections stay in memory for the current session and no ticket is issued. A live booking flow needs cinema inventory and a server to hold and confirm each reservation.
+Showtimes, prices, and availability are sample data. Confirmed seat selections are saved locally on the device and no ticket is issued or payment processed. A live booking flow needs cinema inventory and a server to hold and confirm each reservation.
 
 ## Project Structure
 
@@ -64,7 +64,7 @@ cinema-booking/
 │   ├── components/         # Navigation, catalogue, and booking UI
 │   ├── constants/theme.ts  # Colors and layout
 │   ├── data/               # Movie types and simulated cinemas and seats
-│   ├── hooks/              # Movie requests and in-memory demo reservations
+│   ├── hooks/              # Movie requests and locally saved selections
 │   └── lib/                # Jikan client, movie metadata, and showtimes
 ├── app.json                # Expo app configuration
 └── package.json            # npm dependencies and scripts
