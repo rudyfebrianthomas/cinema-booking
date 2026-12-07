@@ -28,8 +28,9 @@ export function BookingSummary({ seats, price, compact, error, onConfirm }: Prop
           </Text>
           {compact && <Text style={styles.total}>{total}</Text>}
         </View>
-        {compact && <ActionButton label="Save seats" disabled={!seats.length} onPress={onConfirm} />}
+        {compact && <ActionButton label="Buy ticket" disabled={!seats.length} onPress={onConfirm} />}
       </View>
+      {compact && <Text style={styles.details}>Selection only. No payment is processed.</Text>}
       {!compact && (
         <>
           <View style={styles.totalRow}>

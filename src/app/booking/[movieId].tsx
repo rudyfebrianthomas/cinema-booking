@@ -155,7 +155,7 @@ function SeatBooking({
   );
 
   return (
-    <Page booking backHref={backHref} footer={wide ? undefined : summary}>
+    <Page booking backHref={backHref} footer={!wide && (selected.length > 0 || error) ? summary : undefined}>
       <Stack.Screen options={{ title: `Choose seats · RFT Cinemas` }} />
       <BookingMovie movie={movie} />
       <View style={styles.show}>

@@ -20,7 +20,7 @@ export default function MovieRoute() {
   const { movieId, tab } = useLocalSearchParams<{ movieId: string; tab?: string }>();
   const id = getJikanId(movieId);
   if (!id) return <FilmMessage message="Film not found." />;
-  return <FilmScreen key={id} id={id} activeTab={tab === 'schedule' ? 'schedule' : 'synopsis'} />;
+  return <FilmScreen key={id} id={id} activeTab={tab === 'synopsis' ? 'synopsis' : 'schedule'} />;
 }
 
 function FilmMessage({ message, retry }: { message: string; retry?: () => void }) {
