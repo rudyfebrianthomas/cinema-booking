@@ -17,14 +17,20 @@ export function MovieGrid({ movies }: { movies: readonly Movie[] }) {
     <View style={styles.grid}>
       {movies.map((movie) => (
         <View key={movie.id} style={{ width: cardWidth }}>
-          <Link href={{ pathname: '/movie/[movieId]', params: { movieId: movie.id } }} asChild>
-            <MotionPressable accessibilityLabel={`View ${movie.title}`} style={styles.card}>
-              <MovieDetails movie={movie} />
-            </MotionPressable>
-          </Link>
+          <MovieCard movie={movie} />
         </View>
       ))}
     </View>
+  );
+}
+
+export function MovieCard({ movie }: { movie: Movie }) {
+  return (
+    <Link href={{ pathname: '/movie/[movieId]', params: { movieId: movie.id } }} asChild>
+      <MotionPressable accessibilityLabel={`View ${movie.title}`} style={styles.card}>
+        <MovieDetails movie={movie} />
+      </MotionPressable>
+    </Link>
   );
 }
 

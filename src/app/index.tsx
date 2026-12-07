@@ -5,7 +5,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { ActionButton } from '../components/action-button';
 import { FeaturedFilm } from '../components/featured-film';
 import { MotionPressable } from '../components/motion';
-import { MovieGrid } from '../components/movie-grid';
+import { MovieCarousel } from '../components/movie-carousel';
 import { Page } from '../components/page';
 import { colors, displayFont } from '../constants/theme';
 import { useJikanMovies } from '../hooks/use-jikan-movies';
@@ -60,7 +60,7 @@ export default function HomeScreen() {
               <Ionicons name="chevron-forward" size={14} color={colors.muted} />
             </MotionPressable>
           </View>
-          <MovieGrid movies={movies.filter((movie) => movie.id !== film?.id).slice(0, 4)} />
+          <MovieCarousel movies={movies.slice(0, 6)} />
           <Text style={styles.note}>Movie data from {catalogueSource}</Text>
         </View>
       )}

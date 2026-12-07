@@ -53,7 +53,7 @@ export function Page({
           )}
         </View>
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll}>
+      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={styles.scroll}>
         <View style={[styles.shell, styles.content]}>
           {children}
           <View accessibilityRole="footer" style={styles.siteFooter}>
