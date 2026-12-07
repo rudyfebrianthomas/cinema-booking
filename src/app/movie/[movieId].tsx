@@ -59,49 +59,35 @@ function FilmScreen({ id, activeTab }: { id: string; activeTab: MovieTab }) {
   }
 
   return (
-    <Page
-      booking
-      backHref="/movies"
-      contentKey={activeTab}
-      footer={<FilmTabs activeTab={activeTab} onChange={(tab) => router.setParams({ tab })} />}
-    >
+    <Page booking backHref="/movies">
       <Stack.Screen options={{ title: `${film.title} · RFT Cinemas` }} />
       <View style={[styles.top, width >= 680 && styles.topWide]}>
         {film.poster ? (
           <Image
             source={{ uri: film.poster }}
-            style={[styles.poster, activeTab === 'schedule' && styles.schedulePoster]}
+            style={styles.poster}
             resizeMode="cover"
             accessible={false}
           />
         ) : (
-          <View style={[styles.poster, activeTab === 'schedule' && styles.schedulePoster]} />
+          <View style={styles.poster} />
         )}
         <View style={styles.heroCopy}>
-          {activeTab === 'synopsis' && <Text style={styles.overline}>ANIME FILM</Text>}
+          <Text style={styles.overline}>ANIME FILM</Text>
           <Text accessibilityRole="header" style={styles.title}>
             {film.title}
           </Text>
           {info ? <Text style={styles.muted}>{info}</Text> : null}
-          {activeTab === 'synopsis' && film.genre ? (
-            <Text style={styles.muted}>{film.genre}</Text>
-          ) : null}
-          {activeTab === 'synopsis' && film.score ? (
+          {film.genre ? <Text style={styles.muted}>{film.genre}</Text> : null}
+          {film.score ? (
             <View style={styles.score}>
               <Ionicons name="star" size={16} color={colors.accent} />
               <Text style={styles.scoreText}>{film.score.toFixed(2)} / 10</Text>
             </View>
           ) : null}
-          {activeTab === 'synopsis' && (
-            <ActionButton
-              label="Choose date"
-              icon="arrow-forward"
-              onPress={() => router.setParams({ tab: 'schedule' })}
-              style={styles.action}
-            />
-          )}
         </View>
       </View>
+      <FilmTabs activeTab={activeTab} onChange={(tab) => router.setParams({ tab })} />
       {activeTab === 'synopsis' ? (
         <>
           <View style={styles.section}>
@@ -197,7 +183,6 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
   topWide: { gap: 32 },
   poster: { width: 125, aspectRatio: 0.68, borderRadius: 10, backgroundColor: colors.surface },
-  schedulePoster: { width: 68 },
   heroCopy: { flex: 1, gap: 9, alignItems: 'flex-start' },
   overline: { color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 1 },
   title: { color: colors.text, fontFamily: displayFont, fontSize: 32, lineHeight: 37 },
@@ -214,24 +199,24 @@ const styles = StyleSheet.create({
   infoValue: { color: colors.text, fontSize: 14, lineHeight: 21 },
   tabs: {
     flexDirection: 'row',
+    alignSelf: 'center',
     justifyContent: 'center',
-    gap: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.surface,
+    width: '100%',
+    maxWidth: 400,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
   tab: {
     flex: 1,
-    maxWidth: 200,
-    minHeight: 52,
+    minHeight: 48,
+    flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 3,
-    borderRadius: 9,
+    gap: 8,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
   },
-  tabSelected: { backgroundColor: colors.raised },
+  tabSelected: { borderBottomColor: colors.accent },
   tabLabel: { color: colors.muted, fontSize: 13, fontWeight: '700' },
   tabLabelSelected: { color: colors.text },
 });
