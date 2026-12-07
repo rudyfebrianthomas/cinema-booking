@@ -17,11 +17,13 @@ export function Page({
   footer,
   booking = false,
   backHref = '/movies',
+  contentKey,
 }: {
   children: ReactNode;
   footer?: ReactNode;
   booking?: boolean;
   backHref?: Href;
+  contentKey?: string;
 }) {
   const { width } = useWindowDimensions();
   const router = useRouter();
@@ -54,7 +56,7 @@ export function Page({
           {!compact && <Navigation />}
         </View>
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll}>
+      <ScrollView key={contentKey} keyboardShouldPersistTaps="handled" style={styles.scroll}>
         <View style={[styles.shell, styles.content, compact && styles.compactContent]}>
           {children}
           <View accessibilityRole="footer" style={styles.siteFooter}>

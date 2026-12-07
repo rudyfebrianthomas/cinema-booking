@@ -1,10 +1,11 @@
-﻿import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+﻿import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { ActionButton } from '../../components/action-button';
 import { BookingMovie } from '../../components/booking-movie';
 import { Page } from '../../components/page';
-import { ShowtimePicker, type Showtime } from '../../components/showtime-picker';
+import type { Showtime } from '../../components/showtime-picker';
+import { ShowtimeSelection } from '../../components/showtime-selection';
 import { colors, displayFont } from '../../constants/theme';
 import { cinemas } from '../../data/cinemas';
 import { useBookingMovie } from '../../hooks/use-booking-movie';
@@ -38,7 +39,6 @@ function ShowtimeScreen({
   movie: NonNullable<ReturnType<typeof useBookingMovie>['movie']>;
   backHref: { pathname: '/movie/[movieId]'; params: { movieId: string } } | '/movies';
 }) {
-  const router = useRouter();
   const [dates] = useState(getShowDates);
   const [show, setShow] = useState<Showtime>({
     dateId: dates[0].id,
@@ -50,48 +50,12 @@ function ShowtimeScreen({
     <Page booking backHref={backHref}>
       <Stack.Screen options={{ title: `Choose a showtime · RFT Cinemas` }} />
       <BookingMovie movie={movie} />
-      <View style={styles.card}>
-        <View style={styles.intro}>
-          <Text accessibilityRole="header" style={styles.title}>
-            Choose a showtime
-          </Text>
-          <Text style={styles.muted}>Sample showtimes and prices</Text>
-        </View>
-        <ShowtimePicker dates={dates} value={show} onChange={setShow} />
-        <ActionButton
-          label="Choose seats"
-          icon="arrow-forward"
-          onPress={() =>
-            router.push({
-              pathname: '/booking/[movieId]',
-              params: {
-                movieId: movie.id,
-                dateId: show.dateId,
-                cinemaId: show.cinema.id,
-                time: show.time,
-              },
-            })
-          }
-        />
-      </View>
+      <ShowtimeSelection movieId={movie.id} dates={dates} show={show} onChange={setShow} />
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
   title: { color: colors.text, fontFamily: displayFont, fontSize: 32, letterSpacing: -0.6 },
-  muted: { color: colors.muted, fontSize: 13, lineHeight: 20 },
-  card: {
-    maxWidth: 660,
-    width: '100%',
-    alignSelf: 'center',
-    gap: 24,
-    padding: 20,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 14,
-  },
-  intro: { gap: 6 },
   button: { alignSelf: 'flex-start' },
 });

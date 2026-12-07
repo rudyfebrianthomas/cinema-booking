@@ -25,6 +25,7 @@ type Trailer = {
 export type FilmDetails = {
   id: string;
   title: string;
+  bookable: boolean;
   poster?: string;
   synopsis?: string;
   rating?: string;
@@ -122,6 +123,7 @@ export async function getFilmDetails(id: string, signal: AbortSignal): Promise<F
   return {
     id: `jikan-${film.malId ?? film.mal_id ?? id}`,
     title: film.titleEnglish || film.title_english || film.title || 'Untitled',
+    bookable: film.status === 'Finished Airing' || film.status === 'Currently Airing',
     poster: imageOf(film),
     synopsis: film.synopsis ? decodeHTML(film.synopsis) : undefined,
     rating: film.rating?.split(' - ')[0],

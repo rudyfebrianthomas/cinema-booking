@@ -98,6 +98,7 @@ function Option({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
+      aria-pressed={selected}
       onPress={onPress}
       style={[styles.option, selected && styles.optionSelected]}
     >
@@ -116,7 +117,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,
-    minWidth: 57,
+    minWidth: 52,
     gap: 2,
     paddingVertical: 7,
     paddingHorizontal: 10,

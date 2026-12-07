@@ -1,5 +1,5 @@
 ﻿import Ionicons from '@expo/vector-icons/Ionicons';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ActionButton } from '../../components/action-button';
@@ -28,7 +28,7 @@ export default function BookingRoute() {
   const validShow =
     date && cinema && typeof time === 'string' && (cinema.times as readonly string[]).includes(time);
   const backHref = movieId
-    ? { pathname: '/showtimes/[movieId]' as const, params: { movieId } }
+    ? { pathname: '/movie/[movieId]' as const, params: { movieId, tab: 'schedule' } }
     : ('/movies' as const);
 
   if (!movie || !validShow) {
@@ -68,7 +68,9 @@ function ShowtimeLink({ movieId }: { movieId: string }) {
   return (
     <ActionButton
       label="Choose a showtime"
-      onPress={() => router.replace({ pathname: '/showtimes/[movieId]', params: { movieId } })}
+      onPress={() =>
+        router.replace({ pathname: '/movie/[movieId]', params: { movieId, tab: 'schedule' } })
+      }
       style={styles.button}
     />
   );
@@ -87,7 +89,7 @@ function SeatBooking({
   dateLabel: string;
   cinema: (typeof cinemas)[number];
   time: string;
-  backHref: { pathname: '/showtimes/[movieId]'; params: { movieId: string } } | '/movies';
+  backHref: Href;
 }) {
   const router = useRouter();
   const { width } = useWindowDimensions();
