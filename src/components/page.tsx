@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, mobileShellWidth } from '../constants/theme';
-import { catalogueSource } from '../lib/jikan';
 import { MotionPressable } from './motion';
 
 const links = [
@@ -58,7 +57,7 @@ export function Page({
           {children}
           <View accessibilityRole="footer" style={styles.siteFooter}>
             <Text style={styles.footerNote}>
-              <Text style={styles.footerBrand}>RFT Cinemas</Text> · Film data from {catalogueSource}
+              <Text style={styles.footerBrand}>RFT Cinemas</Text>
             </Text>
           </View>
         </View>

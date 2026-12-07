@@ -9,14 +9,22 @@ import { MovieCarousel } from '../components/movie-carousel';
 import { Page } from '../components/page';
 import { colors, displayFont } from '../constants/theme';
 import { useJikanMovies } from '../hooks/use-jikan-movies';
-import { catalogueSource } from '../lib/jikan';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { movies, state, retry } = useJikanMovies('');
   const [index, setIndex] = useState(0);
-  const featured = movies.filter((movie) => movie.image).slice(0, 4);
-  const film = featured[index] ?? featured[0] ?? movies[0];
+  const uniqueMovies = movies.filter((movie, position) =>
+    movies.findIndex((candidate) => candidate.id === movie.id) === position,
+  );
+  const featured = [
+    ...uniqueMovies.filter((movie) => movie.image),
+    ...uniqueMovies.filter((movie) => !movie.image),
+  ].slice(0, 4);
+  const featuredIds = new Set(featured.map((movie) => movie.id));
+  const recent = uniqueMovies.filter((movie) => !featuredIds.has(movie.id)).slice(0, 6);
+  const featuredIndex = index < featured.length ? index : 0;
+  const film = featured[featuredIndex];
 
   return (
     <Page>
@@ -24,7 +32,7 @@ export default function HomeScreen() {
       {film ? (
         <FeaturedFilm
           film={film}
-          position={index}
+          position={featuredIndex}
           count={featured.length}
           onChange={setIndex}
           onBook={() => router.push({ pathname: '/movie/[movieId]', params: { movieId: film.id } })}
@@ -60,8 +68,11 @@ export default function HomeScreen() {
               <Ionicons name="chevron-forward" size={14} color={colors.muted} />
             </MotionPressable>
           </View>
-          <MovieCarousel movies={movies.slice(0, 6)} />
-          <Text style={styles.note}>Movie data from {catalogueSource}</Text>
+          {recent.length > 0 ? (
+            <MovieCarousel movies={recent} />
+          ) : (
+            <Text style={styles.note}>No more films available.</Text>
+          )}
         </View>
       )}
     </Page>

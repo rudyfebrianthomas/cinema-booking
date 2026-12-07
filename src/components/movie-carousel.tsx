@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { colors } from '../constants/theme';
 import type { Movie } from '../data/movies';
@@ -13,15 +13,39 @@ const gap = 12;
 export function MovieCarousel({ movies }: { movies: readonly Movie[] }) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const reducedMotion = useReducedMotion();
-  const [offset, setOffset] = useState(0);
+  const offset = useRef(0);
+  const target = useRef<number | null>(null);
+  const edge = useRef({ start: true, end: true });
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(true);
   const [viewportWidth, setViewportWidth] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);
   const maxOffset = Math.max(0, contentWidth - viewportWidth);
 
+  const updateEdges = useCallback((position: number, maximum: number) => {
+    const start = position <= 1;
+    const end = position >= maximum - 1;
+    if (edge.current.start !== start) {
+      edge.current.start = start;
+      setAtStart(start);
+    }
+    if (edge.current.end !== end) {
+      edge.current.end = end;
+      setAtEnd(end);
+    }
+  }, []);
+
+  useEffect(() => {
+    offset.current = Math.min(offset.current, maxOffset);
+    target.current = null;
+    updateEdges(offset.current, maxOffset);
+  }, [maxOffset, updateEdges]);
+
   function move(direction: -1 | 1) {
-    const next = Math.max(0, Math.min(maxOffset, offset + direction * (cardWidth + gap)));
+    const next = Math.max(0, Math.min(maxOffset, (target.current ?? offset.current) + direction * (cardWidth + gap)));
+    target.current = next;
     scroll.current?.scrollTo({ x: next, animated: !reducedMotion });
-    setOffset(next);
+    updateEdges(next, maxOffset);
   }
 
   return (
@@ -33,7 +57,12 @@ export function MovieCarousel({ movies }: { movies: readonly Movie[] }) {
         contentContainerStyle={styles.list}
         onLayout={(event) => setViewportWidth(event.nativeEvent.layout.width)}
         onContentSizeChange={(width) => setContentWidth(width)}
-        onScroll={(event) => setOffset(event.nativeEvent.contentOffset.x)}
+        onScroll={(event) => {
+          offset.current = event.nativeEvent.contentOffset.x;
+          if (target.current !== null && Math.abs(offset.current - target.current) <= 1) target.current = null;
+          if (target.current === null) updateEdges(offset.current, maxOffset);
+        }}
+        onScrollBeginDrag={() => { target.current = null; }}
         scrollEventThrottle={32}
       >
         {movies.map((movie) => (
@@ -47,20 +76,20 @@ export function MovieCarousel({ movies }: { movies: readonly Movie[] }) {
           <MotionPressable
             accessibilityRole="button"
             accessibilityLabel="Previous movies"
-            accessibilityState={{ disabled: offset <= 1 }}
-            disabled={offset <= 1}
+            accessibilityState={{ disabled: atStart }}
+            disabled={atStart}
             onPress={() => move(-1)}
-            style={[styles.control, offset <= 1 && styles.disabled]}
+            style={[styles.control, atStart && styles.disabled]}
           >
             <Ionicons name="chevron-back" size={18} color={colors.text} />
           </MotionPressable>
           <MotionPressable
             accessibilityRole="button"
             accessibilityLabel="Next movies"
-            accessibilityState={{ disabled: offset >= maxOffset - 1 }}
-            disabled={offset >= maxOffset - 1}
+            accessibilityState={{ disabled: atEnd }}
+            disabled={atEnd}
             onPress={() => move(1)}
-            style={[styles.control, offset >= maxOffset - 1 && styles.disabled]}
+            style={[styles.control, atEnd && styles.disabled]}
           >
             <Ionicons name="chevron-forward" size={18} color={colors.text} />
           </MotionPressable>

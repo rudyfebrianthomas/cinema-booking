@@ -4,7 +4,7 @@ RFT Cinemas is a cinema booking application built with Expo and React Native for
 
 ## Features
 
-- **Home and movies** show a random selection of up to 20 recent anime films rated at least 7/10. The home carousel shows six films, and Movies supports search by title or genre.
+- **Home and movies** show a random selection of up to 20 recent anime films rated at least 7/10. Home features four films and a carousel of six different films, and Movies supports search by title or genre.
 - **Film details** open on the Schedule tab. The Synopsis tab contains the trailer, cast, and production credits.
 - **Showtimes and seats** use separate views. Pick a sample date, cinema, and showtime, then select seats on the full map. A mobile purchase bar stays visible after selecting a seat.
 - **Tickets** keeps confirmed sample selections and session details on the device, including after the app restarts.

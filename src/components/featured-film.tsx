@@ -1,8 +1,10 @@
 ﻿import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { colors, displayFont } from '../constants/theme';
 import type { Movie } from '../data/movies';
+import { useReducedMotion } from '../hooks/use-reduced-motion';
 import { movieMetadata } from '../lib/movie-metadata';
 import { ActionButton } from './action-button';
 import { MotionPressable, MotionReveal } from './motion';
@@ -16,17 +18,24 @@ type Props = {
 };
 
 export function FeaturedFilm({ film, position, count, onChange, onBook }: Props) {
+  const previousFilm = useRef(film);
+
+  useEffect(() => {
+    previousFilm.current = film;
+  }, [film]);
+
   return (
     <View style={styles.hero}>
-      <MotionReveal key={film.id} style={styles.frame}>
-        {film.image && (
+      <View style={styles.frame}>
+        {previousFilm.current.image && (
           <Image
-            source={film.image}
+            source={previousFilm.current.image}
             style={styles.art}
             resizeMode="cover"
             accessible={false}
           />
         )}
+        <FeaturedArtwork key={`art-${film.id}`} film={film} />
         <LinearGradient
           colors={['#10111300', '#10111335', '#101113FA']}
           locations={[0, 0.38, 0.91]}
@@ -34,7 +43,7 @@ export function FeaturedFilm({ film, position, count, onChange, onBook }: Props)
           end={{ x: 0, y: 1 }}
           style={StyleSheet.absoluteFill}
         />
-        <View style={styles.copy}>
+        <MotionReveal key={`copy-${film.id}`} style={styles.copy}>
           <Text style={styles.kicker}>Featured release</Text>
           <Text
             accessibilityRole="header"
@@ -45,8 +54,8 @@ export function FeaturedFilm({ film, position, count, onChange, onBook }: Props)
           </Text>
           <Text style={styles.metadata}>{movieMetadata(film, true) || 'Anime film'}</Text>
           <ActionButton label="View movie" icon="arrow-forward" onPress={onBook} style={styles.action} />
-        </View>
-      </MotionReveal>
+        </MotionReveal>
+      </View>
       {count > 1 && (
         <View style={styles.controls}>
           <MotionPressable
@@ -74,6 +83,37 @@ export function FeaturedFilm({ film, position, count, onChange, onBook }: Props)
   );
 }
 
+function FeaturedArtwork({ film }: { film: Movie }) {
+  const reducedMotion = useReducedMotion();
+  const [loaded, setLoaded] = useState(!film.image);
+  const [opacity] = useState(() => new Animated.Value(reducedMotion ? 1 : 0));
+
+  useEffect(() => {
+    if (reducedMotion) {
+      opacity.setValue(1);
+      return;
+    }
+    if (!loaded) return;
+    const fade = Animated.timing(opacity, {
+      toValue: 1,
+      duration: 260,
+      easing: Easing.bezier(0.23, 1, 0.32, 1),
+      useNativeDriver: Platform.OS !== 'web',
+      isInteraction: false,
+    });
+    fade.start();
+    return () => fade.stop();
+  }, [loaded, opacity, reducedMotion]);
+
+  return (
+    <Animated.View pointerEvents="none" style={[styles.artLayer, { opacity }]}>
+      {film.image && (
+        <Image source={film.image} style={styles.art} resizeMode="cover" accessible={false} onLoadEnd={() => setLoaded(true)} />
+      )}
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
   hero: {
     minHeight: 450,
@@ -85,6 +125,7 @@ const styles = StyleSheet.create({
   },
   frame: { flex: 1, justifyContent: 'flex-end' },
   art: { position: 'absolute', width: '100%', height: '100%', top: 0, right: 0 },
+  artLayer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.surface },
   copy: { gap: 10, padding: 18, paddingTop: 155, paddingBottom: 26 },
   kicker: { color: colors.text, fontSize: 12, fontWeight: '700' },
   title: {
