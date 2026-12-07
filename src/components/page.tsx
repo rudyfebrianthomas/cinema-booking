@@ -3,7 +3,7 @@ import { Link, usePathname, useRouter, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, layout } from '../constants/theme';
+import { colors, mobileShellWidth } from '../constants/theme';
 import { catalogueSource } from '../lib/jikan';
 import { MotionPressable } from './motion';
 
@@ -24,15 +24,14 @@ export function Page({
   booking?: boolean;
   backHref?: Href;
 }) {
-  const { width, height } = useWindowDimensions();
+  const { height } = useWindowDimensions();
   const router = useRouter();
-  const compact = width < 680;
 
   return (
     <SafeAreaView style={[styles.safeArea, Platform.OS === 'web' && { maxHeight: height }]}>
       <View style={styles.header}>
-        <View style={[styles.shell, styles.headerContent, compact && styles.compactHeader]}>
-          {compact && booking ? (
+        <View style={[styles.shell, styles.headerContent]}>
+          {booking ? (
             <MotionPressable
               accessibilityRole="button"
               accessibilityLabel="Go back"
@@ -52,11 +51,10 @@ export function Page({
               </MotionPressable>
             </Link>
           )}
-          {!compact && <Navigation />}
         </View>
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll}>
-        <View style={[styles.shell, styles.content, compact && styles.compactContent]}>
+        <View style={[styles.shell, styles.content]}>
           {children}
           <View accessibilityRole="footer" style={styles.siteFooter}>
             <Text style={styles.footerNote}>
@@ -65,15 +63,15 @@ export function Page({
           </View>
         </View>
       </ScrollView>
-      {footer ?? (compact && !booking ? <Navigation compact /> : null)}
+      {footer ?? (!booking ? <Navigation /> : null)}
     </SafeAreaView>
   );
 }
 
-function Navigation({ compact }: { compact?: boolean }) {
+function Navigation() {
   const pathname = usePathname();
   return (
-    <View accessibilityRole="navigation" style={compact ? styles.dock : styles.nav}>
+    <View accessibilityRole="navigation" style={styles.dock}>
       {links.map(({ href, label, icon, activeIcon }) => {
         const active = href === '/'
           ? pathname === '/'
@@ -91,17 +89,15 @@ function Navigation({ compact }: { compact?: boolean }) {
               accessibilityLabel={label}
               accessibilityState={{ selected: active }}
               style={StyleSheet.flatten([
-                compact ? styles.dockItem : styles.navItem,
-                active && (compact ? styles.dockActive : styles.navActive),
+                styles.dockItem,
+                active && styles.dockActive,
               ])}
             >
-              {compact && (
-                <Ionicons
-                  name={active ? activeIcon : icon}
-                  size={21}
-                  color={active ? colors.accent : colors.muted}
-                />
-              )}
+              <Ionicons
+                name={active ? activeIcon : icon}
+                size={21}
+                color={active ? colors.accent : colors.muted}
+              />
               <Text style={[styles.navText, active && styles.navTextActive]}>{label}</Text>
             </MotionPressable>
           </Link>
@@ -112,34 +108,30 @@ function Navigation({ compact }: { compact?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.background },
+  safeArea: {
+    flex: 1,
+    width: '100%',
+    maxWidth: mobileShellWidth,
+    alignSelf: 'center',
+    backgroundColor: colors.background,
+  },
   shell: {
     width: '100%',
-    maxWidth: layout.maxWidth,
     alignSelf: 'center',
-    paddingHorizontal: layout.gutter,
+    paddingHorizontal: 16,
   },
   header: { borderBottomWidth: 1, borderBottomColor: colors.border },
   headerContent: {
-    minHeight: 70,
+    minHeight: 58,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
-  compactHeader: { minHeight: 58, paddingHorizontal: 16 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 48, flexShrink: 1 },
   brandIcon: { backgroundColor: colors.accent, padding: 5, borderRadius: 7 },
   brandName: { color: colors.text, fontSize: 17, fontWeight: '800', letterSpacing: -0.5, flexShrink: 1 },
   back: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  nav: { flexDirection: 'row', gap: 8, alignSelf: 'stretch' },
-  navItem: {
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
-  },
-  navActive: { borderBottomColor: colors.accent },
   navText: { color: colors.muted, fontSize: 13, fontWeight: '700' },
   navTextActive: { color: colors.text },
   dock: {
@@ -170,6 +162,5 @@ const styles = StyleSheet.create({
   footerBrand: { color: colors.text, fontWeight: '700' },
   footerNote: { color: colors.muted, fontSize: 11, lineHeight: 16 },
   scroll: { flex: 1 },
-  content: { paddingTop: 24, paddingBottom: 24, gap: 24 },
-  compactContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 20, gap: 20 },
+  content: { paddingTop: 16, paddingBottom: 20, gap: 20 },
 });

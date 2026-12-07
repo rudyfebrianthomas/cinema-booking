@@ -1,7 +1,7 @@
 ﻿import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { ActionButton } from '../components/action-button';
 import { FeaturedFilm } from '../components/featured-film';
 import { MotionPressable } from '../components/motion';
@@ -13,8 +13,6 @@ import { catalogueSource } from '../lib/jikan';
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
-  const wide = width >= 680;
   const { movies, state, retry } = useJikanMovies('');
   const [index, setIndex] = useState(0);
   const featured = movies.filter((movie) => movie.image).slice(0, 4);
@@ -28,12 +26,11 @@ export default function HomeScreen() {
           film={film}
           position={index}
           count={featured.length}
-          wide={wide}
           onChange={setIndex}
           onBook={() => router.push({ pathname: '/movie/[movieId]', params: { movieId: film.id } })}
         />
       ) : (
-        <View style={[styles.status, wide && styles.statusWide]}>
+        <View style={styles.status}>
           <Text accessibilityRole="header" style={styles.heading}>
             Discover films
           </Text>
@@ -96,7 +93,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
   },
-  statusWide: { minHeight: 404 },
   note: { color: colors.muted, fontSize: 13, lineHeight: 20 },
   left: { alignSelf: 'flex-start' },
 });

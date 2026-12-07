@@ -8,7 +8,7 @@ RFT Cinemas is a cinema booking application built with Expo and React Native for
 - **Film details** open on the Schedule tab. The Synopsis tab contains the trailer, cast, and production credits.
 - **Showtimes and seats** use separate views. Pick a sample date, cinema, and showtime, then select seats on the full map. A mobile purchase bar stays visible after selecting a seat.
 - **Tickets** keeps confirmed sample selections and session details on the device, including after the app restarts.
-- **Phone layout** provides bottom navigation, larger tap targets, and press and transition feedback that respects the system’s reduced-motion setting.
+- **Shared layout** uses the same compact navigation and booking flow on mobile and web, with motion that respects the system reduced-motion setting.
 
 ## Tech Stack
 

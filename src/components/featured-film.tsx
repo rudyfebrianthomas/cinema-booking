@@ -11,36 +11,35 @@ type Props = {
   film: Movie;
   position: number;
   count: number;
-  wide: boolean;
   onChange: (position: number) => void;
   onBook: () => void;
 };
 
-export function FeaturedFilm({ film, position, count, wide, onChange, onBook }: Props) {
+export function FeaturedFilm({ film, position, count, onChange, onBook }: Props) {
   return (
-    <View style={[styles.hero, wide && styles.wide]}>
+    <View style={styles.hero}>
       <MotionReveal key={film.id} style={styles.frame}>
         {film.image && (
           <Image
             source={film.image}
-            style={[styles.art, wide && styles.wideArt]}
+            style={styles.art}
             resizeMode="cover"
             accessible={false}
           />
         )}
         <LinearGradient
-          colors={wide ? ['#101113', '#101113E8', '#10111300'] : ['#10111300', '#10111335', '#101113FA']}
-          locations={wide ? [0, 0.42, 1] : [0, 0.38, 0.91]}
+          colors={['#10111300', '#10111335', '#101113FA']}
+          locations={[0, 0.38, 0.91]}
           start={{ x: 0, y: 0 }}
-          end={wide ? { x: 1, y: 0 } : { x: 0, y: 1 }}
+          end={{ x: 0, y: 1 }}
           style={StyleSheet.absoluteFill}
         />
-        <View style={[styles.copy, wide && styles.wideCopy]}>
+        <View style={styles.copy}>
           <Text style={styles.kicker}>Featured release</Text>
           <Text
             accessibilityRole="header"
             numberOfLines={3}
-            style={[styles.title, wide && styles.wideTitle]}
+            style={styles.title}
           >
             {film.title}
           </Text>
@@ -84,12 +83,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     backgroundColor: colors.surface,
   },
-  wide: { minHeight: 404 },
   frame: { flex: 1, justifyContent: 'flex-end' },
   art: { position: 'absolute', width: '100%', height: '100%', top: 0, right: 0 },
-  wideArt: { width: '64%' },
   copy: { gap: 10, padding: 18, paddingTop: 155, paddingBottom: 26 },
-  wideCopy: { padding: 38, paddingTop: 110, paddingBottom: 48, maxWidth: '68%' },
   kicker: { color: colors.text, fontSize: 12, fontWeight: '700' },
   title: {
     color: colors.text,
@@ -98,7 +94,6 @@ const styles = StyleSheet.create({
     lineHeight: 42,
     letterSpacing: -1.2,
   },
-  wideTitle: { fontSize: 54, lineHeight: 58, letterSpacing: -1.8 },
   metadata: { color: colors.text, fontSize: 14, lineHeight: 20 },
   action: { alignSelf: 'flex-start', marginTop: 4 },
   controls: {

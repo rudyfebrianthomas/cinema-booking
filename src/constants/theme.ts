@@ -12,5 +12,5 @@ export const colors = {
   ink: '#09231F',
 };
 
-export const layout = { gutter: 20, maxWidth: 1200 };
+export const mobileShellWidth = 480;
 export const displayFont = Platform.select({ web: 'Georgia, serif', default: 'serif' });

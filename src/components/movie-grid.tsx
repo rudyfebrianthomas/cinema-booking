@@ -1,23 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link } from 'expo-router';
-import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { colors, layout } from '../constants/theme';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { colors } from '../constants/theme';
 import type { Movie } from '../data/movies';
+import { useContentWidth } from '../hooks/use-content-width';
 import { movieMetadata } from '../lib/movie-metadata';
 import { MotionPressable } from './motion';
 
 const gap = 16;
 
 export function MovieGrid({ movies }: { movies: readonly Movie[] }) {
-  const { width } = useWindowDimensions();
-  const columns = width >= 900 ? 4 : width >= 660 ? 3 : 2;
-  const cardWidth = Math.floor(
-    (Math.min(width, layout.maxWidth) -
-      (width < 680 ? 32 : layout.gutter * 2) -
-      gap * (columns - 1) -
-      3) /
-      columns,
-  );
+  const width = useContentWidth();
+  const cardWidth = Math.floor((width - 32 - gap - 3) / 2);
 
   return (
     <View style={styles.grid}>

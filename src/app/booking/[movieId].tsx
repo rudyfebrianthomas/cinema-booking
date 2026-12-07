@@ -1,7 +1,7 @@
 ﻿import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ActionButton } from '../../components/action-button';
 import { BookingMovie } from '../../components/booking-movie';
 import { BookingSummary } from '../../components/booking-summary';
@@ -95,13 +95,11 @@ function SeatBooking({
   backHref: Href;
 }) {
   const router = useRouter();
-  const { width } = useWindowDimensions();
   const [selected, setSelected] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<string[] | null>(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const { getReserved, reserve, status, retry } = useDemoBookings();
-  const wide = width >= 850;
   const taken = getTakenSeats(showId);
   const unavailable = new Set([...taken, ...getReserved(showId)]);
 
@@ -179,7 +177,6 @@ function SeatBooking({
 
   const summary = (
     <BookingSummary
-      compact={!wide}
       seats={selected}
       price={cinema.price}
       error={error}
@@ -189,7 +186,7 @@ function SeatBooking({
   );
 
   return (
-    <Page booking backHref={backHref} footer={!wide && (selected.length > 0 || error) ? summary : undefined}>
+    <Page booking backHref={backHref} footer={selected.length > 0 || error ? summary : undefined}>
       <Stack.Screen options={{ title: `Choose seats · RFT Cinemas` }} />
       <BookingMovie movie={movie} />
       <View style={styles.show}>
@@ -205,12 +202,7 @@ function SeatBooking({
         />
       </View>
       <Text style={styles.muted}>Sample showtime · Selections are saved on this device</Text>
-      <View style={[styles.booking, wide && styles.bookingWide]}>
-        <View style={styles.main}>
-          <SeatMap selected={selected} taken={unavailable} onToggle={toggleSeat} />
-        </View>
-        {wide && <View style={styles.sidebar}>{summary}</View>}
-      </View>
+      <SeatMap selected={selected} taken={unavailable} onToggle={toggleSeat} />
     </Page>
   );
 }
@@ -230,10 +222,6 @@ const styles = StyleSheet.create({
   },
   showCopy: { flex: 1, gap: 5 },
   venue: { color: colors.text, fontSize: 15, fontWeight: '700' },
-  booking: { gap: 20 },
-  bookingWide: { flexDirection: 'row', alignItems: 'flex-start' },
-  main: { flex: 1 },
-  sidebar: { width: 310 },
   receipt: {
     gap: 12,
     maxWidth: 490,

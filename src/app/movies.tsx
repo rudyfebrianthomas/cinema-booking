@@ -1,7 +1,7 @@
 ﻿import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { MotionPressable } from '../components/motion';
 import { MovieResults } from '../components/movie-results';
 import { Page } from '../components/page';
@@ -9,17 +9,15 @@ import { colors, displayFont } from '../constants/theme';
 
 export default function MoviesScreen() {
   const [query, setQuery] = useState('');
-  const { width } = useWindowDimensions();
-  const compact = width < 680;
   const search = query.trim();
 
   return (
     <Page>
       <Stack.Screen options={{ title: 'Movies · RFT Cinemas' }} />
-      <Text accessibilityRole="header" style={[styles.title, compact && styles.compactTitle]}>
+      <Text accessibilityRole="header" style={styles.title}>
         Find a film
       </Text>
-      <View style={[styles.controls, compact && styles.compactControls]}>
+      <View style={styles.controls}>
         <View style={styles.searchField}>
           <Text style={styles.searchLabel}>Search films</Text>
           <View style={styles.search}>
@@ -55,16 +53,13 @@ export default function MoviesScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: displayFont, fontSize: 49, color: colors.text, letterSpacing: -1.9 },
-  compactTitle: { fontSize: 38, letterSpacing: -1.2 },
+  title: { fontFamily: displayFont, fontSize: 38, color: colors.text, letterSpacing: -1.2 },
   controls: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'flex-end',
+    flexDirection: 'column',
+    alignItems: 'stretch',
     justifyContent: 'space-between',
     gap: 12,
   },
-  compactControls: { flexDirection: 'column', flexWrap: 'nowrap', alignItems: 'stretch' },
   searchField: { flexGrow: 1, gap: 6 },
   searchLabel: { color: colors.muted, fontSize: 13, fontWeight: '600' },
   search: {

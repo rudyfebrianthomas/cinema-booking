@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Image, Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Image, Linking, StyleSheet, Text, View } from 'react-native';
 import { ActionButton } from '../../components/action-button';
 import { FilmCredits } from '../../components/film-credits';
 import { MotionPressable } from '../../components/motion';
@@ -36,7 +36,6 @@ function FilmMessage({ message, retry }: { message: string; retry?: () => void }
 
 function FilmScreen({ id, activeTab }: { id: string; activeTab: MovieTab }) {
   const router = useRouter();
-  const { width } = useWindowDimensions();
   const { film, error, cast, staff, trailer, retry } = useFilmDetails(id);
   const [dates] = useState(getShowDates);
   const [show, setShow] = useState<Showtime>({
@@ -61,7 +60,7 @@ function FilmScreen({ id, activeTab }: { id: string; activeTab: MovieTab }) {
   return (
     <Page booking backHref="/movies">
       <Stack.Screen options={{ title: `${film.title} · RFT Cinemas` }} />
-      <View style={[styles.top, width >= 680 && styles.topWide]}>
+      <View style={styles.top}>
         {film.poster ? (
           <Image
             source={{ uri: film.poster }}
@@ -181,7 +180,6 @@ function Info({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
-  topWide: { gap: 32 },
   poster: { width: 125, aspectRatio: 0.68, borderRadius: 10, backgroundColor: colors.surface },
   heroCopy: { flex: 1, gap: 9, alignItems: 'flex-start' },
   overline: { color: colors.muted, fontSize: 11, fontWeight: '700', letterSpacing: 1 },
