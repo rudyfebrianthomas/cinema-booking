@@ -1,9 +1,10 @@
 ﻿import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ActionButton } from '../components/action-button';
 import { FeaturedFilm } from '../components/featured-film';
+import { HomeLoading } from '../components/home-loading';
 import { MotionPressable } from '../components/motion';
 import { MovieCarousel } from '../components/movie-carousel';
 import { Page } from '../components/page';
@@ -37,20 +38,19 @@ export default function HomeScreen() {
           onChange={setIndex}
           onBook={() => router.push({ pathname: '/movie/[movieId]', params: { movieId: film.id } })}
         />
+      ) : state === 'loading' ? (
+        <HomeLoading />
       ) : (
         <View style={styles.status}>
           <Text accessibilityRole="header" style={styles.heading}>
             Discover films
           </Text>
           <Text accessibilityLiveRegion="polite" style={styles.note}>
-            {state === 'loading'
-              ? 'Loading recent releases…'
-              : state === 'error'
-                ? 'Could not load films. Check your connection and try again.'
-                : 'No recent releases are available.'}
+            {state === 'error'
+              ? 'Could not load films. Check your connection and try again.'
+              : 'No recent releases are available.'}
           </Text>
-          {state === 'loading' && <ActivityIndicator color={colors.accent} style={styles.left} />}
-          {state !== 'loading' && <ActionButton label="Retry" onPress={retry} style={styles.left} />}
+          <ActionButton label="Retry" onPress={retry} style={styles.left} />
         </View>
       )}
       {movies.length > 0 && (

@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Platform, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { colors } from '../constants/theme';
 import type { Movie } from '../data/movies';
 import { useReducedMotion } from '../hooks/use-reduced-motion';
@@ -12,6 +12,7 @@ const gap = 12;
 
 export function MovieCarousel({ movies }: { movies: readonly Movie[] }) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scrollPosition = useRef(new Animated.Value(0)).current;
   const reducedMotion = useReducedMotion();
   const offset = useRef(0);
   const target = useRef<number | null>(null);
@@ -50,18 +51,21 @@ export function MovieCarousel({ movies }: { movies: readonly Movie[] }) {
 
   return (
     <View style={styles.carousel}>
-      <ScrollView
+      <Animated.ScrollView
         ref={scroll}
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.list}
         onLayout={(event) => setViewportWidth(event.nativeEvent.layout.width)}
         onContentSizeChange={(width) => setContentWidth(width)}
-        onScroll={(event) => {
-          offset.current = event.nativeEvent.contentOffset.x;
-          if (target.current !== null && Math.abs(offset.current - target.current) <= 1) target.current = null;
-          if (target.current === null) updateEdges(offset.current, maxOffset);
-        }}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollPosition } } }], {
+          useNativeDriver: Platform.OS !== 'web',
+          listener: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+            offset.current = event.nativeEvent.contentOffset.x;
+            if (target.current !== null && Math.abs(offset.current - target.current) <= 1) target.current = null;
+            if (target.current === null) updateEdges(offset.current, maxOffset);
+          },
+        })}
         onScrollBeginDrag={() => { target.current = null; }}
         scrollEventThrottle={32}
       >
@@ -70,29 +74,42 @@ export function MovieCarousel({ movies }: { movies: readonly Movie[] }) {
             <MovieCard movie={movie} />
           </View>
         ))}
-      </ScrollView>
+      </Animated.ScrollView>
       {maxOffset > 0 && (
-        <View style={styles.controls}>
-          <MotionPressable
-            accessibilityRole="button"
-            accessibilityLabel="Previous movies"
-            accessibilityState={{ disabled: atStart }}
-            disabled={atStart}
-            onPress={() => move(-1)}
-            style={[styles.control, atStart && styles.disabled]}
-          >
-            <Ionicons name="chevron-back" size={18} color={colors.text} />
-          </MotionPressable>
-          <MotionPressable
-            accessibilityRole="button"
-            accessibilityLabel="Next movies"
-            accessibilityState={{ disabled: atEnd }}
-            disabled={atEnd}
-            onPress={() => move(1)}
-            style={[styles.control, atEnd && styles.disabled]}
-          >
-            <Ionicons name="chevron-forward" size={18} color={colors.text} />
-          </MotionPressable>
+        <View style={styles.toolbar}>
+          <View style={styles.position}>
+            <Text style={styles.count}>{movies.length} FILMS</Text>
+            <View style={styles.track} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Animated.View
+                style={[
+                  styles.trackMarker,
+                  { transform: [{ translateX: scrollPosition.interpolate({ inputRange: [0, maxOffset], outputRange: [0, 52], extrapolate: 'clamp' }) }] },
+                ]}
+              />
+            </View>
+          </View>
+          <View style={styles.controls}>
+            <MotionPressable
+              accessibilityRole="button"
+              accessibilityLabel="Previous movies"
+              accessibilityState={{ disabled: atStart }}
+              disabled={atStart}
+              onPress={() => move(-1)}
+              style={[styles.control, atStart && styles.disabled]}
+            >
+              <Ionicons name="arrow-back" size={18} color={colors.text} />
+            </MotionPressable>
+            <MotionPressable
+              accessibilityRole="button"
+              accessibilityLabel="Next movies"
+              accessibilityState={{ disabled: atEnd }}
+              disabled={atEnd}
+              onPress={() => move(1)}
+              style={[styles.control, !atEnd && styles.nextControl, atEnd && styles.disabled]}
+            >
+              <Ionicons name="arrow-forward" size={18} color={atEnd ? colors.text : colors.ink} />
+            </MotionPressable>
+          </View>
         </View>
       )}
     </View>
@@ -103,7 +120,12 @@ const styles = StyleSheet.create({
   carousel: { gap: 8 },
   list: { gap },
   card: { width: cardWidth },
-  controls: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
+  toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  position: { gap: 8 },
+  count: { color: colors.muted, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  track: { width: 72, height: 4, borderRadius: 2, backgroundColor: colors.border },
+  trackMarker: { width: 20, height: 4, borderRadius: 2, backgroundColor: colors.accent },
+  controls: { flexDirection: 'row', gap: 8 },
   control: {
     width: 44,
     height: 44,
@@ -111,8 +133,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: 22,
     backgroundColor: colors.surface,
   },
+  nextControl: { backgroundColor: colors.accent, borderColor: colors.accent },
   disabled: { opacity: 0.4 },
 });
